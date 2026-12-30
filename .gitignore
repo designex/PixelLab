@@ -1,0 +1,23 @@
+# Local model weights and user content
+/models/
+/Assets/
+/History/
+/data/
+/runtime/
+/dist/
+/build/
+*.safetensors
+*.gguf
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.part
+*.tmp
+*.log
+*.pyc
+__pycache__/
+.env
+.env.*
+.DS_Store
+Thumbs.db
