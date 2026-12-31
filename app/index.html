@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="logo.png">
+<title>PixelLab 0.0.28</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="pxlab-studio" lang="zh-CN" aria-label="PixelLab 本地创作台" role="region">
+<header class="bar">
+ <div class="brand" title="PixelLab · 启动时窗口最大化"><span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span>PixelLab <small>v0.0.28</small></div>
+ <nav aria-label="创作模式">
+  <button data-tab="gen" aria-pressed="true"><i data-lucide="wand-sparkles"></i>文生图</button>
+  <button data-tab="edit"><i data-lucide="image-plus"></i>图生图</button>
+  <button data-tab="expand"><i data-lucide="expand"></i>图片扩展</button>
+  <button data-tab="sr"><i data-lucide="scan"></i>高清放大</button>
+  <button data-tab="matte"><i data-lucide="scissors"></i>图片抠图</button>
+  <button data-tab="lib"><i data-lucide="folder-open"></i>资产管理</button>
+ </nav>
+ <div class="systemBar">
+  <button id="px-machine" title="查看资源详情与性能设置" aria-label="资源监控与性能设置">
+   <span data-meter="cpu">CPU<b>—</b></span>
+   <span data-meter="ram">RAM<b>—</b></span>
+   <span data-meter="gpu">GPU<b>—</b></span>
+   <span data-meter="vram">GPU RAM<b>—</b></span>
+   <span data-meter="disk">HDD<b>—</b></span>
+  </button>
+  <button id="px-release" class="free" title="卸载 PixelLab 已缓存的模型，释放占用的内存与显存"><i data-lucide="wind"></i>释放</button>
+ </div>
+
+ <button data-tab="settings" class="gear"><i data-lucide="settings"></i>设置<span id="px-count" hidden></span></button>
+</header>
+<input id="px-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<input id="px-dir" type="file" webkitdirectory multiple hidden>
+<main id="px-desk" class="split">
+ <aside id="px-refs" hidden>
+   <div class="line"><i data-lucide="images"></i><strong>参考图</strong><span class="muted push" id="px-refN"></span></div>
+   <button class="warm" id="px-refUpload"><i data-lucide="plus"></i>上传参考图</button>
+   <div id="px-refList"></div>
+   <div class="refNote" id="px-refNote"></div>
+  </aside>
+  <section class="studio">
+  <div class="toolbar">
+   <div class="badge"><i data-lucide="image"></i><span id="px-metric">2048 × 1152</span><span id="px-ratio">16:9</span></div>
+   <div id="px-previewTools" class="line" title="滚轮缩放 · 拖动平移 · 双击还原" hidden>
+     <button id="px-placeMode" aria-pressed="false" class="bare" hidden>平移视图</button>
+     <button class="bare" id="px-zoomOut" aria-label="缩小预览"><i data-lucide="minus"></i></button>
+     <button class="bare" id="px-viewRatio" title="相对图像原始像素的显示比例 · 点击适应窗口">100%</button>
+     <button class="bare" id="px-zoomIn" aria-label="放大预览"><i data-lucide="plus"></i></button>
+     <button class="bare" id="px-one" aria-label="实际大小 1:1" title="实际像素 · 1:1">1:1</button><button class="bare" id="px-restoreView"><i data-lucide="rotate-ccw"></i>还原</button>
+   </div>
+   <span id="px-title" class="ellipsis muted">尚未生成</span>
+   <button class="warm" id="px-save" disabled><i data-lucide="folder-plus"></i><span id="px-saveLabel">添加资产</span></button><button class="bare" id="px-view" aria-label="查看大图" disabled><i data-lucide="maximize-2"></i></button>
+  </div>
+  <div class="art" id="px-zone">
+   <div class="zoneTools" id="px-zoneTools" hidden>
+    <button id="px-scaleRef" type="button" class="canvasTool" aria-label="缩放图片" hidden><i data-lucide="maximize-2"></i>缩放图片</button>
+    <button id="px-crop" type="button" class="canvasTool" title="裁剪" aria-label="裁剪" hidden><i data-lucide="crop"></i></button>
+   </div>
+
+   <div class="blank" id="px-blank">
+    <div class="illus" aria-hidden="true"><i data-lucide="image"></i><i data-lucide="sparkles"></i></div>
+    <h2 id="px-emptyTitle">创作你的第一张图片</h2>
+    <span id="px-emptyHint" class="muted">输入提示词，选择模型和画幅</span>
+    <button class="warm" id="px-example"><i data-lucide="feather"></i>填入示例提示词</button>
+    <button class="primary" id="px-pick" hidden><i data-lucide="upload"></i>上传图片</button>
+   </div>
+   <div id="px-frame" hidden><canvas id="px-surface" width="1" height="1" role="img" aria-label="图像预览"></canvas><img id="px-sharp" draggable="false" alt="" hidden><img id="px-rawSharp" draggable="false" alt="" hidden><div id="px-outline" hidden></div><div id="px-cut" hidden></div><div id="px-edges" hidden></div><div id="px-cropBox" hidden data-grip="move"><div></div><span data-grip="t"></span><span data-grip="r"></span><span data-grip="b"></span><span data-grip="l"></span><span data-grip="tl"></span><span data-grip="tr"></span><span data-grip="bl"></span><span data-grip="br"></span></div></div>
+  </div>
+  <div class="line" id="px-cropTools" hidden>
+   <span class="muted" id="px-cropSize">在底图上拖出保留区域</span><button class="bare push" id="px-cropCancel">取消</button><button class="warm" id="px-cropApply" disabled><i data-lucide="check"></i>应用裁剪</button>
+  </div>
+  <label id="px-wipe" class="line muted" hidden>原图<input type="range" id="px-compare" min="1" max="99" value="50">放大结果</label>
+  <div class="actions">
+   <div id="px-transfers" role="group" aria-label="发送至">
+    <span>发送至：</span>
+    <button id="px-sendEdit" disabled><i data-lucide="square-pen"></i>图生图</button>
+    <button id="px-sendExpand" disabled><i data-lucide="expand"></i>图片扩展</button>
+    <button id="px-sendSr" disabled><i data-lucide="scan"></i>高清放大</button>
+    <button id="px-sendMatte" disabled title="发送至图片抠图"><i data-lucide="scissors"></i>图片抠图</button>
+   </div>
+   <button class="warm" id="px-export" disabled><i data-lucide="download"></i>导出 PNG</button>
+  </div>
+  <div class="strip" id="px-strip">
+   <div class="line"><i data-lucide="images"></i><span id="px-recent">生成历史</span><span class="muted" id="px-recentN">0</span><button id="px-historyDir" class="bare push" title="打开当前模块的历史目录"><i data-lucide="folder-open"></i>历史目录</button><button id="px-clear" class="bare" disabled><i data-lucide="trash-2"></i>清空所有记录</button><button id="px-all" class="bare">资产管理<i data-lucide="chevron-right"></i></button></div>
+   <div id="px-film"></div><div id="px-filmEmpty" class="muted">生成结果自动保存到本机，下次打开可继续查看。</div>
+  </div>
+ </section>
+ <aside class="side">
+  <div class="sideTop"><i data-lucide="sliders-horizontal"></i><h2 id="px-sideTitle">生成参数</h2>
+   <button class="bare push" id="px-reset"><i data-lucide="rotate-ccw"></i>还原参数</button>
+   <button class="warm push" id="px-upload" hidden><i data-lucide="upload"></i>上传图片</button>
+  </div>
+  <div class="form">
+   <label class="field"><span class="label"><span id="px-modelLabel">模型</span><button id="px-modelState" class="bare infoBtn" type="button">模型管理</button></span><select id="px-model" aria-label="当前模型"></select></label>
+   <div id="px-quickVersion" class="field" hidden>
+    <div class="label"><label for="px-versionPick">主模型文件</label><button id="px-setDefault" type="button" class="bare accent" disabled>设为默认</button></div>
+    <select id="px-versionPick" aria-label="主模型文件"></select>
+    <small class="muted" id="px-quickDefault" hidden></small>
+   </div>
+   <button id="px-modelVersion" class="bare" hidden></button>
+   <section id="px-outpaint" hidden aria-label="扩图专用 LoRA">
+    <div class="line"><strong>推荐扩图 LoRA</strong><button type="button" class="bare push accent" id="px-outManage">管理</button></div>
+    <div id="px-outName"></div>
+    <small class="muted" id="px-outParams"></small>
+    <div class="line"><button class="bare" id="px-openLora" type="button" aria-label="打开当前模型的 LoRA 目录"><i data-lucide="folder-open"></i><span class="ellipsis" id="px-outFolder"></span></button><button type="button" class="bare push accent" id="px-recommend" title="仅使用推荐的扩图 LoRA，权重恢复为 1" hidden>恢复推荐</button></div>
+   </section>
+   <div class="field" id="px-lora">
+    <div class="line"><strong>LoRA</strong><span id="px-loraCount" class="muted">0 / 5</span><button class="bare push" id="px-refresh" aria-label="重新扫描 LoRA"><i data-lucide="refresh-cw"></i></button><button id="px-manage" class="bare">管理</button></div>
+    <div id="px-stack"></div>
+    <select id="px-add" aria-label="添加 LoRA 模型" disabled><option>未检测到 LoRA</option></select>
+    <span class="muted" id="px-loraHint" hidden></span>
+   </div>
+   <label class="field" id="px-promptWrap"><span class="label"><span id="px-promptLabel">提示词</span><span id="px-char" class="muted">0 / 2048</span><button type="button" id="px-openTpl" class="warm push" hidden><i data-lucide="images"></i>提示词模板</button></span><span id="px-promptEditor"><span id="px-promptColors" hidden aria-hidden="true"></span><textarea id="px-prompt" maxlength="2048" rows="3" placeholder="描述你想要的画面…"></textarea></span><small id="px-sceneHelp" class="muted" hidden>填写提示词可获取更精确结果</small></label>
+   <div id="px-mention" hidden aria-label="插入参考图"></div>
+   <div class="field" id="px-peGroup" hidden>
+    <div class="label"><strong>提示词增强</strong><button class="bare accent" id="px-peManage">管理 PE</button></div>
+    <select id="px-pe" aria-label="选择提示词增强"></select><small class="muted" id="px-peNote"></small>
+   </div>
+   <details id="px-enhancedBox" hidden><summary>查看增强提示词</summary><div id="px-enhanced"></div></details>
+   <div class="field" id="px-sizeGroup"><div class="label"><span id="px-sizeLabel">画幅尺寸</span><span class="muted" id="px-wh"></span></div><div id="px-options" class="grid4" role="group" aria-label="尺寸预设"></div></div>
+   <div class="field" id="px-custom" hidden>
+    <div class="dims"><label>宽度 px<input type="number" id="px-w" min="1" max="16384"></label><button class="bare" id="px-swap" aria-label="交换宽高"><i data-lucide="arrow-left-right"></i></button><button class="bare" id="px-lock" aria-label="锁定宽高比" hidden><span id="px-locked"><i data-lucide="lock-keyhole"></i></span><span id="px-openlock" hidden><i data-lucide="lock-keyhole-open"></i></span></button><label>高度 px<input type="number" id="px-h" min="1" max="16384"></label></div>
+    <small class="muted" id="px-suggest"></small>
+   </div>
+   <div id="px-mpGroup" class="field" hidden>
+    <div class="label"><span>目标像素数</span><span class="muted" id="px-mpActual"></span></div>
+    <div id="px-mp" role="group" aria-label="目标像素数" class="grid4"></div>
+    <div class="px-recLegend" id="px-recLegend" hidden><span>官方参考</span><span>社区参考</span><small>空心为其他档位</small></div>
+    <small class="muted" id="px-mpHint"></small>
+   </div>
+   
+<div id="px-edit" class="group" hidden><small class="muted" id="px-editHelp"></small></div>
+   <div id="px-expand" class="group" hidden>
+    <div class="field" id="px-position"><div class="label"><strong>扩展边距 · px</strong><button id="px-padReset" class="bare accent">重置边距</button></div>
+     <div class="pads"><label>左<input type="number" id="px-padL" min="0" max="16384" step="1" aria-label="左边距"></label><label>右<input type="number" id="px-padR" min="0" max="16384" step="1" aria-label="右边距"></label><label>上<input type="number" id="px-padT" min="0" max="16384" step="1" aria-label="上边距"></label><label>下<input type="number" id="px-padB" min="0" max="16384" step="1" aria-label="下边距"></label></div>
+     <div class="label"><span>原图位置</span><small id="px-insets"></small></div><div class="grid3" id="px-anchors"></div>
+     <small class="muted">拖动橙色边框调节留白，拖动原图调整位置。按住空格拖动视图。</small>
+
+    </div>
+    <button id="px-xpPrevious" type="button" class="bare accent" title="撤销扩图或裁剪" hidden>恢复上一步底图和边距 <kbd>Ctrl+Z</kbd></button>
+
+    <small class="muted" id="px-xpHelp"></small>
+   </div>
+   <div id="px-gen" class="group">
+   <div class="field tuningHead" id="px-tuneHead">
+    <div class="label"><label for="px-preset">采样方案</label><button class="bare accent" id="px-useOfficial" title="恢复官方工作流的采样设置">重置采样</button></div>
+    <select id="px-preset" aria-label="采样方案"></select>
+    <small class="muted" id="px-presetNote"></small>
+   </div>
+   <div class="cols tuneCols" id="px-tuneGrid">
+    <label class="field">采样器<select id="px-sampler"></select></label>
+    <label class="field">调度器<select id="px-scheduler"></select></label>
+    <label class="field"><span class="label">采样步数<button id="px-stepReset" class="bare accent smallReset" type="button">重置</button></span><input type="number" min="1" max="100" step="1" id="px-steps"></label>
+    <label class="field"><span class="label">CFG<button id="px-cfgReset" type="button" class="bare accent smallReset">重置</button></span><input type="number" id="px-cfg" min="1" max="15" step="0.1" value="1"></label>
+   </div>
+   <div id="px-krea" class="px-kPanel" hidden>
+    <div class="label"><strong>Krea 2 Turbo</strong><button type="button" class="bare accent" id="px-kCompare" title="设为 2M，保留当前预设比例，使用 Euler + Beta 8 步、CFG 1。恢复原生 Shift 并关闭附加处理。">套用社区 2M 方案</button></div>
+    <div class="cols tuneCols">
+     <label class="field">噪声曲线<select id="px-kFlow"><option value="native">Krea 原生</option><option value="aura">AuraFlow</option></select></label>
+     <label class="field"><span class="label">Shift<button type="button" class="bare accent smallReset" id="px-kShiftReset">重置</button></span><input id="px-kShift" type="number" min="0" max="3" step="0.01"></label>
+    </div>
+    <small id="px-kShiftNote"></small>
+    <label class="field">初始噪声<select id="px-kRng" title="只改变随机数序列，不切换显卡后端"><option value="cpu">MT19937 · 对照 ComfyUI</option><option value="cuda">Philox · 沿用旧版</option></select></label>
+    <div class="px-kBlock">
+     <label class="px-toggle" title="ConditioningKrea2Rebalance"><input type="checkbox" id="px-kBalance"><span>条件重平衡 <small>Rebalance</small></span></label>
+     <div id="px-kBalFields" class="px-inner" hidden>
+      <div class="cols"><button type="button" id="px-kMild">轻度调整</button><button type="button" id="px-kCommunity">社区原值</button></div>
+      <div class="cols tuneCols">
+       <label class="field">分层强度 %<input type="number" id="px-kAmount" min="0" max="100" step="1"></label>
+       <label class="field">总倍率<input type="number" id="px-kGain" min="0.1" max="5" step="0.05"></label>
+      </div>
+      <small>调整正向提示词的 12 组特征。建议先试 25% 和 1 倍。社区原值为 100% 和 4 倍，可能增强纹理或改变构图。</small>
+     </div>
+    </div>
+    <div class="px-kBlock">
+     <div class="label"><label class="px-toggle"><input type="checkbox" id="px-kSecond"><span>二次采样</span></label><button id="px-kSecondReset" type="button" class="bare accent" hidden>恢复建议值</button></div>
+     <div id="px-kRefineFields" class="px-inner" hidden>
+      <div class="cols tuneCols">
+       <label class="field">二次采样器<select id="px-kMethod"><option>Euler</option><option>Heun</option></select></label>
+       <label class="field">二次调度器<select id="px-kSchedule"><option value="beta">Beta</option><option value="simple">Simple</option></select></label>
+       <label class="field">二次步数<input type="number" id="px-kSteps" min="1" max="20" step="1"></label>
+       <label class="field">降噪 / 重绘幅度<input type="number" id="px-kDenoise" min="0.05" max="1" step="0.01"></label>
+      </div>
+      <small>建议 4～8 步，降噪 0.10～0.35。默认 5 步、0.12。同尺寸细化，沿用 CFG 和 LoRA，种子加 1。数值过高可能改变五官或加重颗粒。</small>
+     </div>
+    </div>
+   </div>
+   <div class="field seedField">
+    <div class="label"><label for="px-seed">随机种子</label><span class="muted" id="px-seedHint">每次随机</span></div>
+    <div class="line tight">
+      <input type="number" id="px-seed" min="0" max="4294967295" step="1" placeholder="随机">
+      <button class="bare" id="px-dice" aria-label="随机种子" title="生成一个新种子并锁定"><i data-lucide="dices"></i></button>
+      <button class="bare" id="px-seedLock" aria-label="锁定随机种子" aria-pressed="false"></button>
+    </div>
+   </div>
+   <details id="px-advanced"><summary>负面提示词</summary>
+    <label class="field"><input id="px-neg" type="text" maxlength="480" placeholder="输入要避免的内容"></label>
+   </details>
+
+   </div>
+   <div id="px-matte" class="group" hidden>
+    <div class="cutCard"><div class="line"><strong>BiRefNet v2</strong><small class="push" id="px-matteTag"></small></div><p id="px-matteUse"></p><small id="px-matteFile"></small></div>
+    <dl><dt>输出尺寸</dt><dd id="px-matteSize"></dd><dt>输出格式</dt><dd>透明 PNG</dd><dt>运行环境</dt><dd id="px-matteDevice"></dd></dl>
+    <label class="line" id="px-gpuOpt" hidden><input type="checkbox" id="px-matteGpu">优先使用已关联的 CUDA 环境</label>
+    <small class="muted" id="px-cutHelp">保留原图尺寸和已有透明度。抠图结果会保留在历史中。</small>
+   </div>
+   <div id="px-sr" class="group" hidden>
+    <label class="field"><span class="label">创意强度<span id="px-strengthNum"></span></span><input type="range" id="px-strength" min="0" max="8" value="2"><span class="label muted"><span>保真</span><span>均衡</span><span>创意</span></span></label>
+    <dl><dt>原始尺寸</dt><dd id="px-inputSize"></dd><dt>输出尺寸</dt><dd id="px-outputSize"></dd><dt>处理方式</dt><dd>模型推理 · PNG</dd></dl>
+   </div>
+   <div class="field bottom">
+    <div id="px-xpRisk" role="status" hidden>
+     <div class="label"><strong id="px-riskTitle"></strong><span id="px-riskSize"></span></div>
+     <div id="px-riskNote"></div>
+     <button type="button" id="px-safeSize"></button>
+    </div>
+    <span class="warn" id="px-err" role="alert" hidden></span><button class="primary" id="px-run" disabled><i data-lucide="sparkles"></i><span id="px-runText">生成预览</span></button></div>
+  </div>
+ </aside>
+</main>
+<section id="px-lib" class="split" hidden>
+ <div class="library">
+  <div class="line"><select id="px-cat" aria-label="筛选分类"></select><input id="px-search" type="search" placeholder="搜索作品、提示词、模型" aria-label="搜索资产"><label class="line scale" title="缩放缩略图"><i data-lucide="grid-3x3"></i><input id="px-scale" type="range" min="162" max="420" value="228" step="6" aria-label="缩放缩略图"><i data-lucide="layout-grid"></i></label></div>
+  <div class="line wrap"><label class="line"><input id="px-allCheck" type="checkbox">全选</label><span class="muted" id="px-total"></span><button id="px-openAssets" class="bare push" title="打开资产库根目录"><i data-lucide="folder-open"></i>资产目录</button><button id="px-batch"><i data-lucide="tags"></i>批量分类</button><button id="px-delete" class="danger"><i data-lucide="trash-2"></i>批量删除</button></div>
+  <div id="px-media"></div>
+  <div id="px-noItems" class="center"><i data-lucide="folder-open"></i><h2 id="px-noTitle">资产库还是空的</h2><span class="muted" id="px-noHint"></span><button id="px-start" class="warm">前往文生图</button></div>
+ </div>
+ <aside class="side">
+  <div class="sideTop"><h2 class="ellipsis" id="px-name">资产详情</h2><button id="px-fav" class="bare push" aria-label="收藏当前作品"><i data-lucide="star"></i></button><button class="bare" id="px-zoom" aria-label="查看作品"><i data-lucide="maximize-2"></i></button></div>
+  <div class="form">
+    <label id="px-fnBox" class="field">文件名<div class="line"><input id="px-filename" maxlength="124" aria-label="修改文件名" spellcheck="false"><span class="muted">.png</span></div><small id="px-renameStatus">按回车或移开焦点自动保存</small></label>
+   <div class="field"><div class="label" id="px-pathLabel">文件位置</div><div id="px-path" class="box"></div><div class="line"><button id="px-reveal"><i data-lucide="folder-open"></i>打开所在位置</button></div></div>
+   <div class="group" id="px-meta">
+    <div class="field">作品分类<div class="line"><select id="px-assigned" aria-label="作品分类"></select><button id="px-plusCat" class="bare" aria-label="添加分类"><i data-lucide="folder-plus"></i></button></div><div class="line" id="px-newCat" hidden><input id="px-catName" type="text" maxlength="30" placeholder="新分类名称"><button id="px-setCat" class="warm">保存</button></div></div>
+    <div class="field">提示词<div class="box" id="px-text"></div></div><dl id="px-props"></dl>
+    <div class="cols"><button id="px-toEdit"><i data-lucide="square-pen"></i>图生图</button><button id="px-toSr"><i data-lucide="scan"></i>高清放大</button></div><div class="cols"><button id="px-toExpand"><i data-lucide="expand"></i>图片扩展</button><button id="px-toMatte" title="发送至图片抠图"><i data-lucide="scissors"></i>图片抠图</button></div>
+    <button id="px-reuse"><i data-lucide="rotate-ccw"></i>复用生成参数</button><button class="primary" id="px-libExport"><i data-lucide="download"></i>导出 PNG</button>
+   </div>
+  </div>
+ </aside>
+</section>
+
+<section id="px-settings" hidden>
+ <div class="settingHeader"><h2>模型管理</h2><span class="muted" id="px-modelSummary"></span><label class="line push source">下载源<select id="px-source"></select></label><button id="px-scan"><i data-lucide="refresh-cw"></i>刷新扫描</button></div>
+ <div class="manager">
+  <aside id="px-kinds" aria-label="按主模型选择"></aside>
+  <div class="manageBody">
+   <div class="line wrap modelHeading"><h2 id="px-kindTitle"></h2><span id="px-fileN" class="muted"></span><button id="px-kitRun" class="warm push"><i data-lucide="download"></i><span id="px-kitText">下载模型</span></button></div>
+   <div id="px-accel" class="line wrap" hidden></div>
+   <div id="px-items"></div>
+   <div id="px-local" class="group"></div>
+  </div>
+ </div>
+ <div class="notice" id="px-settingsInfo">可手动放入对应文件，完成后点击刷新扫描。</div>
+</section>
+<footer class="foot"><span class="line"><i data-lucide="cpu"></i><span id="px-service">本地推理</span></span><span id="px-info" aria-live="polite">初始化中</span><button id="px-undo" class="bare accent" hidden>撤销删除</button></footer>
+<dialog id="px-large" aria-label="浏览大图">
+ <div class="line"><button id="px-back" class="bare"><i data-lucide="arrow-left"></i>返回</button><span class="ellipsis" id="px-fileName"></span><span id="px-fileSize" class="muted"></span><button class="push" id="px-bigFav" aria-label="收藏"><i data-lucide="star"></i><span id="px-favText">收藏</span></button><button id="px-bigDel" class="danger"><i data-lucide="trash-2"></i>删除</button></div>
+ <div id="px-scene"><div id="px-scroll"><img id="px-fullImage" draggable="false" alt="作品大图"></div>
+ <button id="px-prev" aria-label="上一张"><i data-lucide="chevron-left"></i></button><button id="px-next" aria-label="下一张"><i data-lucide="chevron-right"></i></button></div>
+ <div class="line viewerBottom"><span class="muted" id="px-idx"></span><button id="px-minus" aria-label="缩小"><i data-lucide="minus"></i></button><button id="px-z" title="重置为适合窗口">100%</button><button id="px-more" aria-label="放大"><i data-lucide="plus"></i></button><button id="px-fit"><i data-lucide="maximize-2"></i>适合窗口</button><button id="px-actual">原始大小</button><button id="px-bigExport" class="warm"><i data-lucide="download"></i>导出 PNG</button></div>
+</dialog>
+<dialog id="px-demoViewer" aria-labelledby="px-demoName">
+ <div class="line"><strong id="px-demoName"></strong><button class="push" id="px-demoClose">关闭</button></div>
+ <img id="px-demoImage" alt="Krea 2 Turbo 原始示例图">
+ <small class="muted">sjh9714 · Krea2 Wildcards · CC BY 4.0</small>
+</dialog>
+<dialog id="px-groupBox" aria-labelledby="px-groupTitle">
+ <div class="line"><h2 id="px-groupTitle">分类管理</h2><button class="warm push" id="px-groupAdd">＋ 新建分类</button></div>
+ <div id="px-groupRows"></div>
+ <div class="line"><small class="muted" id="px-groupInfo">删除分类后，模板移至「未分类」。</small><button class="primary push" id="px-groupDone">完成</button></div>
+</dialog>
+<dialog id="px-library" aria-labelledby="px-libTitle">
+ <div class="tplHead line"><h2 id="px-libTitle">提示词模板</h2><span class="muted" id="px-tplCount"></span>
+  <input type="search" class="push" id="px-findTpl" placeholder="搜索名称、场景或提示词" aria-label="搜索模板">
+  <button id="px-catTpl">分类管理</button><button class="warm" id="px-newTpl">＋ 新建模板</button><button class="bare" id="px-exitTpl" aria-label="关闭模板库">✕</button></div>
+ <div id="px-tplTabs" class="line"></div>
+ <div class="tplBody">
+  <div class="tplGallery">
+   <div class="line" id="px-topicBar" hidden><label for="px-topic">演示分类</label><select id="px-topic"></select><span class="muted" id="px-topicN"></span></div>
+   <div id="px-tplList"></div>
+  </div>
+  <section id="px-tplEdit">
+   <div class="line"><strong id="px-tplKind">内置模板</strong><button class="bare accent push" id="px-pickCover">更换封面</button><input id="px-coverFile" type="file" accept="image/png,image/webp,image/jpeg" hidden></div>
+   <div id="px-tplPreview"></div>
+   <label>模板名称<input maxlength="60" id="px-tplName" placeholder="为模板命名"></label>
+   <div class="tplProps"><label>分类<select id="px-tplGroup"></select></label><label>适用模型<select id="px-tplModel"></select></label></div>
+   <label class="tplCopy"><span class="line">提示词<button id="px-useCurrent" class="bare accent push" type="button">载入当前提示词</button></span><textarea id="px-tplText" maxlength="2048" placeholder="写下常用的画面描述"></textarea></label>
+   <small id="px-tplNotice" role="status"></small>
+   <div class="line"><button id="px-delTpl">删除</button><button id="px-saveTpl" class="push">保存</button><button class="primary" id="px-applyTpl">使用模板</button></div>
+  </section>
+ </div>
+</dialog>
+<dialog id="px-scaleBox" aria-labelledby="px-scaleTitle">
+ <form id="px-scaleForm" novalidate>
+  <div class="line"><img id="px-scaleThumb" alt=""><div><h2 id="px-scaleTitle">缩放图片</h2><span class="muted" id="px-scaleFrom"></span></div></div>
+  <div class="line" id="px-scaleCard">
+   <div><div id="px-scaleModel"></div><strong id="px-scaleBest"></strong></div>
+   <button type="button" class="warm push" id="px-scaleNow">一键缩放</button>
+  </div>
+  <div class="line"><strong>等比缩放</strong><button type="button" class="bare push" id="px-scaleReset">恢复原始尺寸</button></div>
+  <div id="px-scaleFields">
+   <label>宽度 (px)<input id="px-scaleW" type="number" min="1" step="1"></label>
+   <label>高度 (px)<input id="px-scaleH" type="number" min="1" step="1"></label>
+   <label>比例 (%)<input id="px-scaleP" type="number" min="0" step="any"></label>
+  </div>
+  <div id="px-scaleHint" class="muted" aria-live="polite"></div>
+  <div class="line"><button type="button" id="px-scaleCancel" class="push">取消</button><button id="px-scaleApply" class="primary" type="submit">应用缩放</button></div>
+ </form>
+</dialog>
+<dialog id="px-modal" aria-labelledby="px-modalTitle">
+ <form method="dialog" class="group" id="px-dialogForm">
+  <h2 id="px-modalTitle"></h2><div id="px-modalText"></div>
+  <div id="px-modalField" class="line"><input id="px-value" list="px-suggestCat" autocomplete="off" aria-label="输入内容"><datalist id="px-suggestCat"></datalist><button id="px-browse" type="button">浏览</button></div>
+  <div class="line"><button id="px-cancel" type="button" class="push">取消</button><button id="px-continueEdit" type="button" hidden>继续</button><button id="px-purge" type="button" hidden>完全删除</button><button id="px-accept" type="submit" class="primary">确认</button></div>
+ </form>
+</dialog>
+<dialog id="px-performance" aria-labelledby="px-perfTitle">
+ <div class="group">
+  <div class="line"><i data-lucide="cpu"></i><h2 id="px-perfTitle">资源与性能</h2><button id="px-perfClose" aria-label="关闭" class="push bare"><i data-lucide="x"></i></button></div>
+  <div id="px-systemRows"></div>
+  <div class="line sessionLine"><span class="good" id="px-session">尚未加载模型</span><button id="px-releaseMore" class="warm push">释放缓存</button></div>
+  <div class="field" id="px-backendBlock">
+   <div class="line"><label for="px-backend">推理后端</label><select id="px-backend"><option value="vulkan">Vulkan · 内置</option><option value="cuda" id="px-cudaOption" disabled>CUDA 12 · NVIDIA</option></select><button id="px-cudaInstall" class="warm push">安装 CUDA 12</button></div>
+   <small id="px-cudaNote">适用于 NVIDIA 显卡。组件从 GitHub 下载，约 1.03 GB。</small>
+   <progress id="px-cudaBar" max="100" value="0" aria-label="CUDA 安装进度" hidden></progress>
+  </div>
+  <div class="cols">
+    <label class="field">空闲后释放模型<select id="px-idle"><option value="0">每次任务结束</option><option value="5">5 分钟</option><option value="10">10 分钟</option><option value="30">30 分钟</option><option value="-1">保留至切换模型或退出</option></select></label>
+    <label class="field">VAE 分块<select id="px-tile"><option value="auto">自动</option><option value="512">512 px · 低占用</option><option value="768">768 px · 均衡</option><option value="off">关闭分块</option></select></label>
+    <label class="field">系统内存预留<select id="px-ram"></select></label>
+    <label class="field">显存预留<select id="px-vram"></select></label>
+  </div>
+  <label class="line"><input type="checkbox" id="px-batchCFG">合并正负提示词采样（批量 CFG）</label>
+  <small>预留值用于限制引擎分配，临时计算仍会占用空间。解码卡顿可改用 512 px 分块并关闭批量 CFG。推理后端和缓存设置用于生图和编辑，放大单独运行。</small>
+  <div class="line"><button id="px-perfDefault" class="bare">恢复默认值</button><button id="px-perfApply" class="primary push">应用性能设置</button></div>
+ </div>
+</dialog>
+<div id="px-toast" role="status" aria-live="polite" popover="manual"><i data-lucide="circle-check"></i><span id="px-toastLabel"></span></div>
+
+<dialog id="px-progress" aria-labelledby="px-progressTitle">
+ <div class="group"><div class="line"><i data-lucide="sparkles"></i><h2 id="px-progressTitle" tabindex="-1" autofocus></h2><b class="push accent" id="px-percent">0%</b></div><progress id="px-bar" max="100" value="0"></progress><div class="line muted"><span id="px-stage"></span><span class="push" id="px-timer"></span></div><small id="px-firstHint" hidden></small><span id="px-pressure" hidden></span></div>
+ <div class="interruptRow"><small>保留当前画布和参数</small><button id="px-interrupt" type="button"><span class="stopSquare"></span><span id="px-stopText">强制中断</span></button></div>
+</dialog>
+</div>
+<script src="icons.js"></script>
+<script src="bridge.js"></script>
+<script src="expansion.js"></script>
+<script src="samplers.js"></script>
+<script src="krea.js"></script>
+
+<script src="ui.js"></script>
+</body>
+</html>

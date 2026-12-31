@@ -1,0 +1,200 @@
+[
+  {
+    "name": "sd-master-c86b7ed-bin-win-cuda12-x64.zip",
+    "bytes": 469140362,
+    "sha": "a9d748b9b82c53e5756b45c3323bc134017e1996104172411ad002293c9809c3",
+    "files": [
+      {
+        "name": "boringssl.txt",
+        "start": 43,
+        "bytes": 4622,
+        "size": 13353,
+        "deflate": true,
+        "sha": "86f839d5fd287d9b155ef222ba39ccda32e5515b4573a9a1f35b5db03ff7e0a3"
+      },
+      {
+        "name": "cutlass.txt",
+        "start": 4706,
+        "bytes": 840,
+        "size": 1574,
+        "deflate": true,
+        "sha": "6b9e8b964c2a90f7743107a23bccec9ebc6f5a47d4a8fa3d986aa6f51f86da68"
+      },
+      {
+        "name": "ggml-base.dll",
+        "start": 5589,
+        "bytes": 321348,
+        "size": 777216,
+        "deflate": true,
+        "sha": "7cd9d18b6b47c447fbacb958b75f3f49287f041e516ce990f34936a23caeb808"
+      },
+      {
+        "name": "ggml-cpu-alderlake.dll",
+        "start": 326989,
+        "bytes": 342340,
+        "size": 1035264,
+        "deflate": true,
+        "sha": "2595c725f4e14164f622e5c9247d2ae4bbf2d9e499324b5dd8dfa8b306b613ae"
+      },
+      {
+        "name": "ggml-cpu-cannonlake.dll",
+        "start": 669382,
+        "bytes": 362248,
+        "size": 1085440,
+        "deflate": true,
+        "sha": "88c7303a4aa4cc52a5b0941f999724cb078187996d6ddc0f3f499cff18eac5ba"
+      },
+      {
+        "name": "ggml-cpu-cascadelake.dll",
+        "start": 1031684,
+        "bytes": 363557,
+        "size": 1086464,
+        "deflate": true,
+        "sha": "19729fb7b948dc4ef0e5e3251a5173c6aa7358e575a575faaf5dbc543fe0013d"
+      },
+      {
+        "name": "ggml-cpu-haswell.dll",
+        "start": 1395291,
+        "bytes": 344253,
+        "size": 1040896,
+        "deflate": true,
+        "sha": "1d871d51ffdef2e2f213fe1df7fd6b738d0e9848ee0cc0b1af2d7cf14eb0d09c"
+      },
+      {
+        "name": "ggml-cpu-icelake.dll",
+        "start": 1739594,
+        "bytes": 363796,
+        "size": 1086464,
+        "deflate": true,
+        "sha": "58b49a9b0c15f10ea7f92ff6d4050551da0054a6ecf455228e906d56ebc9df62"
+      },
+      {
+        "name": "ggml-cpu-sandybridge.dll",
+        "start": 2103444,
+        "bytes": 351022,
+        "size": 1060352,
+        "deflate": true,
+        "sha": "f47fb63fe2f7d13d847320093cdcb810ade7e82692312fbcac60251a2dd727fc"
+      },
+      {
+        "name": "ggml-cpu-skylakex.dll",
+        "start": 2454517,
+        "bytes": 362255,
+        "size": 1085440,
+        "deflate": true,
+        "sha": "c5281be679a7fe422ab777d77461fc96ba1494e4901263f15dae1b3f33f6e06a"
+      },
+      {
+        "name": "ggml-cpu-sse42.dll",
+        "start": 2816820,
+        "bytes": 304296,
+        "size": 897024,
+        "deflate": true,
+        "sha": "ceb0b861f54c0426368501b9c83378e567f569892d484bb18afb7338632db8cd"
+      },
+      {
+        "name": "ggml-cpu-x64.dll",
+        "start": 3121162,
+        "bytes": 304740,
+        "size": 897536,
+        "deflate": true,
+        "sha": "534b4b8f4936f0aa0001ab4e0a4e1867c7cd2f8b8527c465bc1ea5733b091127"
+      },
+      {
+        "name": "ggml-cuda.dll",
+        "start": 3425945,
+        "bytes": 382660986,
+        "size": 396931584,
+        "deflate": true,
+        "sha": "2f9e112c8ae2e766fdf66eb2223567c13ac12fa480948b65311418b981e573e6"
+      },
+      {
+        "name": "ggml.dll",
+        "start": 386086969,
+        "bytes": 24551,
+        "size": 58368,
+        "deflate": true,
+        "sha": "1a99dcd3ebce4428ac3cee4e43365f55a213aa7aa6fcb7dcce3cea75fd395d6a"
+      },
+      {
+        "name": "ggml.txt",
+        "start": 386111558,
+        "bytes": 648,
+        "size": 1099,
+        "deflate": true,
+        "sha": "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285"
+      },
+      {
+        "name": "libwebm.txt",
+        "start": 386112247,
+        "bytes": 785,
+        "size": 1526,
+        "deflate": true,
+        "sha": "17c029a902ad45a199dfe8e3a1c39305ab28d302b0703360c4a27351a4673dcb"
+      },
+      {
+        "name": "libwebp.txt",
+        "start": 386113073,
+        "bytes": 785,
+        "size": 1526,
+        "deflate": true,
+        "sha": "17c029a902ad45a199dfe8e3a1c39305ab28d302b0703360c4a27351a4673dcb"
+      },
+      {
+        "name": "opus.txt",
+        "start": 386113896,
+        "bytes": 1036,
+        "size": 1989,
+        "deflate": true,
+        "sha": "cbd8bd07329a234413710c02b19d22c0cf78fc451882593e817130779b5455e3"
+      },
+      {
+        "name": "stable-diffusion.cpp.txt",
+        "start": 388520987,
+        "bytes": 635,
+        "size": 1082,
+        "deflate": true,
+        "sha": "4e76049398df734a97db46f3bd4b5cbc460cb5f6bfaf737cdc3d6fbb8ab3de27"
+      },
+      {
+        "name": "stable-diffusion.dll",
+        "start": 388521672,
+        "bytes": 80615225,
+        "size": 226650624,
+        "deflate": true,
+        "sha": "8ad3d06cbf8910e01e90bc8b073b77c1c5d94cbb8ca0804db6a803365a15c90e"
+      }
+    ]
+  },
+  {
+    "name": "cudart-sd-bin-win-cu12-x64.zip",
+    "bytes": 563452046,
+    "sha": "fe20366827d357c00797eebb58244dddab7fd9a348d70090c3871004c320f38d",
+    "files": [
+      {
+        "name": "cublas64_12.dll",
+        "start": 45,
+        "bytes": 86788408,
+        "size": 113716224,
+        "deflate": true,
+        "sha": "9513540e4ec4c51ee9e7304138c2cc255c29a8c181f9e80c38efa25738becd99"
+      },
+      {
+        "name": "cublasLt64_12.dll",
+        "start": 86788500,
+        "bytes": 476493365,
+        "size": 674667520,
+        "deflate": true,
+        "sha": "b199d1ff892a81b7fd3d57ba1781549609b41500b36008fef326038393ad46c7"
+      },
+      {
+        "name": "cudart64_12.dll",
+        "start": 563281910,
+        "bytes": 169821,
+        "size": 573952,
+        "deflate": true,
+        "sha": "c2c9a9c22a9bcba90e261825968836787b331038047a26770cffb7a583c28344"
+      }
+    ]
+  }
+]
