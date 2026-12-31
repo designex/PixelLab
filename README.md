@@ -6,6 +6,31 @@
 
 PixelLab 把文生图、参考图编辑、扩图、高清放大、抠图和资产管理放在同一个桌面窗口中。模型在本机运行，无需另装 ComfyUI 或配置云端推理 API。首次下载模型及可选组件需要联网。
 
+[![提示词模板库中选中「山中小屋 · 水粉画」，右侧显示封面和可编辑的提示词](docs/screenshots/templates.webp)](docs/screenshots/templates.webp)
+
+**文生图 · 从模板开始**　打开「提示词模板」，选择「Krea2演示 → 插画」，点选「山中小屋 · 水粉画」。在右侧查看提示词和适用模型，点击「使用模板」带回文生图。
+
+## 操作演示
+
+点击任意截图可查看大图。以下画面截自 PixelLab v0.0.28，展示操作步骤和参数设置。画布中载入的是演示素材。
+
+| 多图参考 | 等比缩放 |
+|---|---|
+| [![图生图中分别引用沙丘和暮色盐滩两张参考图](docs/screenshots/edit.webp)](docs/screenshots/edit.webp) | [![缩放图片窗口中的建议尺寸和宽高百分比设置](docs/screenshots/scale.webp)](docs/screenshots/scale.webp) |
+| 上传两张图，用 `@图1` 指定要保留的沙丘轮廓，再用 `@图2` 指定要借鉴的暮色。 | 点画布右上角「缩放图片」，可采用建议尺寸，也可输入宽度、高度或百分比等比缩放。 |
+
+| 图片扩展 | 高清放大 |
+|---|---|
+| [![拖动扩图边框，山中小屋四周的棋盘格为待扩展区域](docs/screenshots/expand.webp)](docs/screenshots/expand.webp) | [![在雨夜街景上选定两倍放大并检查输出尺寸](docs/screenshots/sr.webp)](docs/screenshots/sr.webp) |
+| 拖动橙色手柄调整边界，棋盘格标出待补画区域。示例左右各扩 304 px，上下各扩 64 px。 | 选择 2×，确认 1024 × 1024 的原图将输出为 2048 × 2048，再点「立即放大」。 |
+
+| 图片抠图 | 资产管理 |
+|---|---|
+| [![载入逆光赤狐照片，在右侧选择 BiRefNet v2 抠图模式](docs/screenshots/matte.webp)](docs/screenshots/matte.webp) | [![资产网格按分类展示作品，右侧显示文件名、提示词与参数](docs/screenshots/assets.webp)](docs/screenshots/assets.webp) |
+| 载入照片后选择抠图模式，确认输出为透明 PNG，再点「立即抠图」。 | 选中作品后，可在右侧重命名、修改分类或查看提示词。使用缩略图上的星标收藏作品。 |
+
+截图中的示例图来自 [sjh9714 的 Krea2 Wildcards](https://sjh9714.github.io/krea2-wildcards/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权，在界面中缩放展示。
+
 ## 第一次生成图片
 
 1. 在 Releases 的 Assets 中下载 **PixelLab-v0.0.28-Windows-x64.zip**。GitHub 自动生成的 Source code 仅供开发。
