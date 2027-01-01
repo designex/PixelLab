@@ -22,13 +22,11 @@ const device={
   this.check();
   const {id}=await this.call('infer',this.packet({...params,inputs:Array.isArray(img)?img.map(f=>f.size):undefined},img));
   if(!id)throw Error('未能启动本地推理任务');
-  this.enhanced='';
   for(;;){
    await new Promise(resolve=>setTimeout(resolve,480));
    this.check();
    const data=await this.call('collect',{id});
    if(data instanceof Blob)return data;
-   if(data.enhanced)this.enhanced=data.enhanced;
    if(!data.pending)throw Error('本地引擎未返回结果')
   }
  }

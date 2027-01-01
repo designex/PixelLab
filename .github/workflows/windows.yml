@@ -18,8 +18,13 @@ jobs:
         run: python3 tools/check.py
       - name: Build Windows x64 archive
         run: |
+          if ! command -v mcs || ! test -f /usr/lib/mono/4.8-api/mscorlib.dll; then
+            sudo apt-get update
+            sudo apt-get install -y mono-devel
+          fi
+          export NET48_REFS=/usr/lib/mono/4.8-api
           python3 -m venv .venv
-          .venv/bin/python -m pip install ziglang==0.14.1 Pillow==11.3.0
+          .venv/bin/python -m pip install ziglang==0.14.1 Pillow==11.3.0 pefile==2024.8.26
           .venv/bin/python tools/package.py
       - name: Publish verified package and checksums
         env:
@@ -33,3 +38,23 @@ jobs:
           gh release download "v$version" --dir "$RUNNER_TEMP/verify"
           cd "$RUNNER_TEMP/verify"
           sha256sum -c SHA256SUMS.txt
+      - name: Retire previous PixelLab releases after v0.0.36 verification
+        if: github.event_name == 'push' && github.repository == 'designex/PixelLab' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ $(cat release/version.txt) == 0.0.36 ]] || exit 0
+          [[ $(gh release view --json tagName --jq .tagName) == v0.0.36 ]]
+          list_old() {
+            gh api --paginate 'repos/designex/PixelLab/releases?per_page=100' --jq '.[] | select(.draft == false) | .tag_name' |
+              awk '/^v?0\.0\.[0-9]+$/ {split($0,a,"[.]"); if (a[3]+0 < 36) print}'
+          }
+          list_old > "$RUNNER_TEMP/previous"
+          while read -r tag; do
+            echo "Removing release $tag and keeping its Git tag"
+            gh release delete "$tag" --yes
+          done < "$RUNNER_TEMP/previous"
+          list_old > "$RUNNER_TEMP/remaining"
+          test ! -s "$RUNNER_TEMP/remaining"
+          gh release list --exclude-drafts

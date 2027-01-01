@@ -2,7 +2,7 @@
 const {spawn}=require('node:child_process'),fs=require('node:fs'),io=fs.promises,os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
 const {catalog,regular}=require('./engine.cjs');
 const Expansion=require('./expansion.js');
-const sampling=require('./samplers.js'),pe=require('./enhance.cjs');
+const sampling=require('./samplers.js');
 const models=require('./models.cjs'),resident=require('./resident.cjs');
 const {find,fileOf,adapters}=models;
 const runtime=path.resolve(__dirname,'../runtime/sd'),exe=path.join(runtime,'sd-cli.exe');
@@ -57,19 +57,14 @@ function recipe(v){
  const m=component(v.key),sr=v.mode==='sr',edit=v.mode==='edit';
  const matte=v.mode==='matte';
  if(!['gen','sr','edit','matte'].includes(v.mode)||matte!==(m.kind==='matte')||sr!==(m.kind==='sr'))fail('请确认当前模式与模型匹配');
- if(edit&&!['q','qt'].includes(v.key))fail('该模型没有图生图流程');
- if(v.pe&&(!['q','qt'].includes(v.key)||sr))fail('PE 只支持 Qwen-Image-2.1 系列');
- if('inpaint' in v||'repair' in v)fail('旧版处理请求已停用，请重新打开 PixelLab');
- if(v.expand&&(!edit||v.key!=='q'))fail('图片扩展需要 Qwen-Image-2.1 标准版');
- if(v.expand){
+ if(edit&&!['qt'].includes(v.key))fail('该模型没有图片编辑流程');
+ if(v.turboOutpaint){
   const b=Expansion.budget(v.w,v.h);
-  if(b.blocked)fail('扩图已拦截。对齐后单边不能超过 2752 px，总像素不能超过 4,300,800。请缩小画布。');
-  if(b.warn&&v.confirmSize!==b.W+'x'+b.H)fail('请确认大尺寸扩图的内存及显存风险');
-  if(!Expansion.valid(v.box,v.w,v.h))fail('扩图位置或边距无效，请重新调整画布');
-  if(v.inputs!==undefined||v.pe||v.neg||typeof v.scene!=='string'||v.scene.length>2048||
-    v.prompt!==Expansion.instruction(v.scene)||Object.entries(Expansion.profile(v.key)).some(([k,x])=>v[k]!==x))
-   fail('请使用 P-Q-Image-2.1-Outpaint 匹配的单张灰底参考图、指令和采样方案')
+  if(!edit||v.key!=='qt'||v.expand||v.cfg!==1||v.neg||v.originalEdit||v.inputs?.length!==1||v.loras?.length!==0)fail('Turbo 扩图仅使用单张参考图，无需 LoRA');
+  if(b.blocked)fail('扩图尺寸超出保护范围');
+  if(b.warn&&v.confirmSize!==b.W+'x'+b.H)fail('请确认大尺寸扩图的内存及显存风险')
  }
+ if(v.expand)fail('请使用 Turbo 图片扩展');
  if(v.inputs!==undefined){
   if(!edit||!Array.isArray(v.inputs)||v.inputs.length<1||v.inputs.length>sampling.limits[v.key]||v.inputs.some(n=>!Number.isSafeInteger(n)||n<25||n>360000000))fail('参考图数量或大小与当前模型不匹配');
   for(const hit of String(v.prompt).matchAll(/<image(\d+)>/gi))if(+hit[1]<1||+hit[1]>v.inputs.length)fail('提示词中有失效的参考图编号')
@@ -77,12 +72,12 @@ function recipe(v){
  for(const n of [v.w,v.h])if(!Number.isInteger(n)||n<1||n>MAX_EDGE)fail('目标单边尺寸必须为 1 至 16,384 像素');
  if(v.originalEdit!==undefined){
   const ack=v.originalEdit;
-  if(!edit||v.expand||!v.inputs||ack?.output!==v.w+'x'+v.h||!Array.isArray(ack.refs)||ack.refs.length!==v.inputs.length)fail('图生图尺寸已变化，请重新确认')
+  if(!edit||v.expand||!v.inputs||ack?.output!==v.w+'x'+v.h||!Array.isArray(ack.refs)||ack.refs.length!==v.inputs.length)fail('图片编辑尺寸已变化，请重新确认')
  }
- if(edit&&!v.expand&&Expansion.budget(v.w,v.h).blocked&&!v.originalEdit)fail('图生图输出过大，请确认继续或等比缩放');
+ if(edit&&!v.expand&&Expansion.budget(v.w,v.h).blocked&&!v.originalEdit)fail('图片编辑输出过大，请确认继续或等比缩放');
  if(v.w*v.h>MAX_PIXELS)fail('输出超过 7,200 万像素上限');
  if(matte){
-  if(v.pe||v.expand||v.inputs||v.gpu!=null&&typeof v.gpu!=='boolean')fail('抠图参数无效');
+  if(v.expand||v.inputs||v.gpu!=null&&typeof v.gpu!=='boolean')fail('抠图参数无效');
   return m
  }
  if(sr){
@@ -92,7 +87,7 @@ function recipe(v){
   if(typeof v.prompt!=='string'||!v.prompt.trim()||v.prompt.length>4096||v.prompt.includes('\0'))fail('请填写有效的提示词');
   if(!Number.isInteger(v.seed)||v.seed<0||v.seed>4294967295||!Number.isInteger(v.steps)||v.steps<1||v.steps>100||typeof v.cfg!=='number'||!(v.cfg>=1&&v.cfg<=15))fail('生成参数超出范围');
   if(!Array.isArray(v.loras)||v.loras.length>5||new Set(v.loras.map(l=>l.name)).size!==v.loras.length||v.loras.some(l=>typeof l.name!=='string'||!Number.isFinite(l.weight)||Math.abs(l.weight)>2))fail('请检查 LoRA 名称和权重');
-  if(v.expand&&!v.loras.some(l=>l.weight!==0))fail('请选择扩图 LoRA 并使用非零权重',['lora']);
+
  }
  return m
 }
@@ -136,20 +131,12 @@ async function verify(v,dirs,signal){
   inv.parts[m.id]={...picked,basename:picked.name,custom:!picked.standard}
  }
  const vision=v.mode==='edit'?models.projector(m,dirs):null;
- const extra=v.pe?pe.needs(v.mode,inv.parts[v.mode==='gen'?'pet':'pei'].path):[];
- const recommended=v.expand?Expansion.adapter(v.key):null;
- const index=recommended?v.loras.findIndex(l=>l.name===find(recommended).parts[0].local):-1;
- const adapter=index>=0?recommended:null;
- const ids=[...m.needs,...(adapter?[adapter]:[]),...(vision?[vision]:[]),...extra];
+ const ids=[...m.needs,...(vision?[vision]:[])];
  const missing=ids.filter(id=>!inv.parts[id]?.ok);
  if(missing.length)fail('下列文件缺失或格式与校验有误',missing);
- const files=['sr','matte'].includes(v.mode)?[]:v.loras.map((l,i)=>
-  i===index?{path:inv.parts[adapter].path}:inv.loras[m.id].find(f=>f.name===l.name&&(v.expand||!f.dedicated)));
+ const files=['sr','matte'].includes(v.mode)?[]:v.loras.map(l=>inv.loras[m.id].find(f=>f.name===l.name));
  if(files.some((f,i)=>f&&files.slice(0,i).some(prev=>prev&&models.samePath(prev.path,f.path))))fail('同一 LoRA 只能加载一次',['lora']);
  if(files.some(f=>!f))fail('已选 LoRA 文件有变动，请重新扫描并选择',['lora']);
- if(v.pe&&!/\.gguf$/i.test(inv.parts[extra[0]].path)){
-  try{await pe.locate(models.comfyDir())}catch(e){fail(e.message,['comfy'])}
- }
  if(!await regular(v.mode==='matte'?path.join(__dirname,'matte.py'):v.mode==='sr'?exe:resident.binary))fail('推理程序缺失，请完整解压安装包');
  const total=ids.reduce((n,id)=>n+inv.parts[id].size,0),keys=[m.id];let done=0;
  for(const key of ids){
@@ -157,12 +144,12 @@ async function verify(v,dirs,signal){
   const entry=find(key),target=inv.parts[key].path,st=await regular(target);
   if(!st)fail('文件缺失',[key]);
   const fp=fingerprint(st),old=hashCache.get(target);
-  if((key===adapter||!inv.parts[key].custom)&&(old?.fp!==fp||!old.ok||old.sha!==entry.parts[0].sha)){
+  if(!inv.parts[key].custom&&(old?.fp!==fp||!old.ok||old.sha!==entry.parts[0].sha)){
    const sha=await hashFile(target,n=>{signal?.throwIfAborted();report(2+20*(done+n)/total,'首次校验 · '+entry.name)});
    if(sha!==entry.parts[0].sha){hashCache.set(target,{fp,sha:entry.parts[0].sha,ok:false});fail('SHA-256 校验失败，请检查文件是否损坏',[key])}
    await remember(target,sha,fp)
   }
-  if(key===adapter)files[index].fp=fp;
+
   keys.push([target,fp]);done+=st.size
  }
  for(const [i,f] of files.entries())keys.push([f.path,f.fp,v.loras[i].weight]);
@@ -237,9 +224,6 @@ async function collect(id,res){
  const task=requests.get(id);
  if(!task)fail('结果已过期，请重新处理');
  task.last=Date.now();
- if(task.done&&task.enhanced&&!task.error){
-  res.writeHead(202,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify({pending:true,enhanced:task.enhanced}));delete task.enhanced;return
- }
  if(!task.done){
   res.writeHead(202,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify({pending:true}));return
  }
@@ -306,8 +290,8 @@ async function run(req,dirs,res){
   task={id,job,last:Date.now(),done:false};requests.set(id,task);
   res.writeHead(202,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify({id}));
   const started=Date.now();
-  if(v.expand&&os.freemem()<2*1024**3)throw Error('系统可用内存不足 2 GiB，已停止扩图。请释放内存后重试。');
-  if(v.pe||v.mode==='sr'||v.mode==='matte'||resident.status().key&&resident.status().key!==v.key)await resident.close();
+  if(v.turboOutpaint&&os.freemem()<2*1024**3)throw Error('系统可用内存不足 2 GiB，已停止扩图。请释放内存后重试。');
+  if(v.mode==='sr'||v.mode==='matte'||resident.status().key&&resident.status().key!==v.key)await resident.close();
   const selection=await verify(v,dirs,signal);let details;
   signal.throwIfAborted();
   if(v.mode==='sr')report(24,'启动高清放大');
@@ -316,16 +300,7 @@ async function run(req,dirs,res){
    if(v.mode==='matte')details=await require('./matte.cjs').run(v,dirs,work,report,signal);
    else if(v.mode==='sr')await worker(v,dirs,work);
    else{
-    if(v.pe){
-     const enhanced=await pe.enhance(v,dirs,work,report,signal);
-     if(enhanced){
-      task.enhanced=enhanced.prompt;
-      v={...v,prompt:enhanced.prompt};
-      report(37,'PE 已释放，正在加载生图模型')
-     }
-     details=await resident.execute(v,dirs,work,selection,(n,label)=>report(37+n*.58,label),signal);
-     details.peFile=enhanced.file
-    }else details=await resident.execute(v,dirs,work,selection,report,signal)
+    details=await resident.execute(v,dirs,work,selection,report,signal)
    }
   }finally{clearInterval(monitor)}
   signal.throwIfAborted();

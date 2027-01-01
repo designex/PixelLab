@@ -549,7 +549,6 @@ body{margin:0;background:#0e0f13}
  & .refNote{font-size:11px;line-height:1.7;color:#a9aab6;border-top:1px solid var(--line);padding-top:10px}
  & #px-mention{display:flex;flex-wrap:wrap;gap:5px;padding:8px 6px;border:1px solid #654435;border-radius:7px;background:#24232b;max-height:144px;overflow:auto;margin-top:-9px}
  & .mentionBtn img{width:30px;height:30px;object-fit:cover;border-radius:4px}
- & #px-enhanced{max-height:155px;overflow:auto;margin:8px 0;white-space:pre-wrap;user-select:text;font-size:12px;line-height:1.7;color:#c8cad5}
  & #px-zone{overflow:hidden}
  & #px-frame{left:50%;top:50%;translate:-50% -50%;max-width:none;max-height:none}
  & #px-frame.bounds{outline:1px solid var(--ora);overflow:visible}
@@ -576,12 +575,6 @@ body{margin:0;background:#0e0f13}
  & .pads label{font-size:12px;color:var(--mut)}
  & .pads input{margin-top:4px;padding:7px;width:100%}
  & .smallReset{font-size:11px;padding:0 3px;min-height:19px}
- & .peHeader{border-top:1px solid var(--line);margin-top:8px;padding-top:18px;display:grid;gap:8px}
- & .peHeader strong{font-size:15px}
- & .peHeader small,& .peHeader .line{overflow-wrap:anywhere;line-height:1.6}
- & .peSub{margin-top:7px}
- & .peSub span{font-size:12px}
- & .sysPart{gap:6px}
  & .verMeta .externalPath{line-height:1.6;white-space:normal;overflow:visible;user-select:text;color:#b7bac6;word-break:break-all}
  & .externalTag{color:#ffb78e;background:#433129;border-radius:4px;padding:2px 5px;margin-right:7px}
  & #px-refs[hidden],& #px-mention[hidden]{display:none}
@@ -627,7 +620,6 @@ body{margin:0;background:#0e0f13}
 }}
 
 #pxlab-studio #px-mention{flex:none;min-height:58px}
-#pxlab-studio #px-enhancedBox{flex-shrink:0}
 #pxlab-studio #px-refs[hidden]{display:none!important}
 
 #pxlab-studio {
@@ -745,7 +737,6 @@ body{margin:0;background:#0e0f13}
  & #px-zoneTools .canvasTool svg{width:20px;height:20px}
  & #px-zoneTools .canvasTool:is(:hover,:focus-visible){border-color:#ff936f;color:var(--soft);background:#322523}
  & #px-zoneTools .canvasTool[aria-pressed=true]{background:var(--ora);color:#21120f;border-color:#ffad89}
- & #px-zoneTools .canvasTool:is(:hover,:focus-visible):after{content:attr(aria-label);position:absolute;right:calc(100% + 8px);padding:6px 10px;background:#202025f7;color:white;font-weight:500;border:1px solid #424248;border-radius:7px;pointer-events:none;box-shadow:0 2px 8px #0003}
  & #px-zone.cropping #px-cropBox{pointer-events:auto;cursor:move;touch-action:none}
  & #px-cropBox>div,& #px-cropBox:before,& #px-cropBox:after{pointer-events:none}
  & #px-cropBox span{position:absolute;display:grid;place-items:center;z-index:1}
@@ -791,8 +782,6 @@ body{margin:0;background:#0e0f13}
  & .component .versions{border-top:1px solid #ffffff0e;padding-top:9px;margin-top:10px}
  & .component .versions .versionRow{border-radius:7px}
  & .component .line>.push{font-weight:500}
- & .peHeader{border-top:1px solid #393a45;margin-top:10px}
- & .peHeader strong{color:#ffe0d0}
 }
 @container pxlab (max-width:1360px){
  #pxlab-studio #px-transfers{gap:5px}
@@ -813,11 +802,6 @@ body{margin:0;background:#0e0f13}
 }
 
 #pxlab-studio{
- & #px-outpaint{flex:none;display:grid;gap:5px;padding:9px 12px 11px;border:1px solid #473930;border-radius:9px;background:linear-gradient(115deg,#2b2423,#222227);font-size:12px}
- & #px-outpaint .line{min-height:23px}
- & #px-outpaint button{min-height:22px;padding:2px 0 2px 7px;font-size:12px}
- & #px-outName{word-break:break-word;color:#f1edea;font-weight:500;line-height:1.45}
- & #px-outParams{font-size:11.5px;line-height:1.45}
  & .outHead{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:baseline;margin:10px 1px 0;font-size:13px}
  & .outHead small{font-size:12px}
  & .component:is([data-part=ot],[data-part=ob]) .piece{background:#3b2b24;color:#ffa67e}
@@ -825,14 +809,10 @@ body{margin:0;background:#0e0f13}
  & #px-kinds .family{flex-shrink:0}
 }
 
-#pxlab-studio #px-outFolder{font-size:11.5px;min-width:0;line-height:1.5}
 #pxlab-studio #px-recommend{flex:none}
 #pxlab-studio #px-loraHint{font-size:11.5px;line-height:1.5}
 
-#pxlab-studio #px-outpaint #px-openLora{display:inline-flex;justify-content:flex-start;gap:6px;min-width:0;padding-left:0;color:#bebac1}
-#pxlab-studio #px-outpaint #px-openLora:hover{color:var(--ora)}
 #pxlab-studio #px-openLora svg{width:14px;height:14px;flex:none}
-#pxlab-studio #px-outpaint{padding:8px 11px;gap:3px}
 #pxlab-studio #px-loraHint.warn{color:#ffae88}
 
 #pxlab-studio{
@@ -870,7 +850,7 @@ body{margin:0;background:#0e0f13}
  & #px-setDefault:disabled{color:#a2aaaf;opacity:1}
  & #px-quickDefault{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11.5px}
  & #px-promptEditor #px-prompt{height:246px}
- &[data-mode="expand"] #px-promptEditor #px-prompt{height:378px;min-height:126px!important}
+ &[data-mode="expand"] #px-promptEditor #px-prompt{height:189px;min-height:96px!important}
  & #px-modal .line:last-child{flex-wrap:wrap}
  & #px-sceneHelp{display:block;color:#9a9ca8;font-size:11.5px;line-height:1.5}
  & #px-historyDir,& #px-openAssets{color:#c2c3cb}
@@ -934,4 +914,109 @@ body{margin:0;background:#0e0f13}
  & #px-tplPreview.zoomable{cursor:zoom-in}
  & #px-demoViewer{width:fit-content;max-width:94vw}
  & #px-demoImage{display:block;max-width:84vw;max-height:70vh;object-fit:contain;margin:12px auto}
+}
+
+#pxlab-studio .desktopCanvasMenu{position:fixed;z-index:9900;background:#22232a;color:#f5f5f6;border:1px solid #41424a;border-radius:9px;padding:5px;box-shadow:0 10px 30px #0008;width:158px;max-height:90vh;overflow:auto}
+#pxlab-studio .desktopCanvasMenu button{display:flex;justify-content:flex-start;align-items:center;width:100%;padding:0 12px;height:31px;background:transparent;border:0;border-radius:5px}
+#pxlab-studio .desktopCanvasMenu button:hover,#pxlab-studio .desktopCanvasMenu button:focus-visible{background:#393a42;color:#ffa17f}
+
+#pxlab-studio #px-zoneTools{display:flex;align-items:center;gap:7px}
+#pxlab-studio #px-newCanvas{order:0;height:36px;padding:0 13px;display:inline-flex;align-items:center;gap:7px;font-weight:600;background:#ff9269;color:#28170f;border:1px solid #ffac8e;border-radius:10px;box-shadow:0 3px 12px #0004}
+#pxlab-studio #px-newCanvas:hover{background:#ffac88}
+#pxlab-studio #px-newCanvas svg{width:17px;height:17px}
+#pxlab-studio .desktopCanvasMenu{width:174px}
+#pxlab-studio .desktopCanvasMenu button{gap:11px}
+#pxlab-studio .desktopCanvasMenu svg{width:16px;height:16px;color:#f6aa8e}
+#pxlab-studio .refPic[draggable]{cursor:grab}
+#pxlab-studio .refPic[draggable]:active{cursor:grabbing}
+#pxlab-studio .refPic img{pointer-events:none}
+#pxlab-studio .copyStatus:not(:empty){position:absolute;top:74px;left:50%;transform:translateX(-50%);background:#25262ef7;color:#ffe1d3;border:1px solid #53545d;padding:9px 16px;border-radius:9px;pointer-events:none;z-index:99}
+#pxlab-studio .record .quick button[aria-pressed=true]{color:#ff9a72;background:#3d2b25}
+#pxlab-studio .viewerBottom{flex-wrap:wrap}
+#pxlab-studio .copyImage{gap:6px}
+
+
+#pxlab-studio[data-mode="edit"] #px-film .pic[draggable="true"]{cursor:grab}
+#pxlab-studio[data-mode="edit"] #px-film .pic[draggable="true"]:active{cursor:grabbing}
+#pxlab-studio {
+ --px-ease:cubic-bezier(.2,.76,.25,1);
+ & #px-clearPrompt{margin-left:auto;min-height:24px;padding:2px 8px;color:#ffb194;border-color:#694235;background:#382823;font-size:12px}
+ & #px-clearPrompt:hover{background:#53352b;border-color:var(--ora);color:#fff}
+ & #px-clearPrompt svg{width:14px;height:14px}
+ & .desktopCanvasMenu{max-height:calc(100dvh - 12px);overflow:auto;overscroll-behavior:contain}
+ & .desktopCanvasMenu button:nth-child(3):nth-last-child(n+4){margin-top:3px}
+ & #px-hint{
+  position:fixed;inset:auto;margin:0;padding:10px 13px;width:max-content;min-width:58px;
+  max-width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 28px);
+  color:#fff;background:linear-gradient(125deg,#35343b,#24252d);
+  border:1px solid #786153;border-radius:10px;box-shadow:0 9px 28px #0009,inset 0 1px #ffffff12;
+  text-align:left;pointer-events:none;overflow:visible;overflow-wrap:anywhere;
+  font:13px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;
+  opacity:0;translate:0 3px;transition:opacity .12s ease,translate .16s var(--px-ease);
+  &.shown{opacity:1;translate:0 0}
+  & strong{display:block;font-size:13px;font-weight:650;max-height:24vh;overflow:hidden}
+  & strong:before{content:"";display:inline-block;width:4px;height:13px;margin:0 8px -2px 0;border-radius:3px;background:#ff966b;box-shadow:0 0 9px #ff805e77}
+  & div{white-space:pre-line;color:#e1e2e9;margin-top:5px;max-height:55vh;overflow:hidden;font-size:12px}
+  &:after{content:"";position:absolute;width:9px;height:9px;left:var(--pin);margin-left:-5px;background:#2c2c33;border:solid #786153;border-width:0 1px 1px 0;bottom:-6px;rotate:45deg}
+  &[data-side=bottom]:after{top:-6px;bottom:auto;rotate:225deg}
+ }
+}
+@keyframes px-reveal{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+ #pxlab-studio {
+  & :is(button,a,select,textarea,input,summary,.tile,.record,.refCard,.pic,.zone,.refBar,.card,.lrow,[role=button],[role=tab]){
+   transition-property:background-color,border-color,color,box-shadow,opacity,outline-color,scale;
+   transition-duration:155ms;transition-timing-function:var(--px-ease)
+  }
+  & :is(button,a,[role=button]):active:not(:disabled,[draggable=true]){scale:.975;transition-duration:70ms}
+  & button svg{transition:color .15s,opacity .15s,stroke .15s}
+  & :is(.quick,.actions,.canvasTool){transition:opacity .16s,background-color .16s,color .16s}
+  & :is(#px-blank,#px-frame,#px-fullImage,#px-refs,.refCard,.tile,details[open]>:not(summary)):not([hidden]){
+   animation:px-reveal .17s var(--px-ease)
+  }
+  & :is(.desktopCanvasMenu,#px-mention,#px-toast){
+   transition:opacity .13s var(--px-ease),display .13s allow-discrete,overlay .13s allow-discrete;
+  }
+  & :is(.desktopCanvasMenu,#px-mention)[hidden],& #px-toast:not(:popover-open){opacity:0;pointer-events:none}
+  @starting-style{& :is(.desktopCanvasMenu,#px-mention):not([hidden]){opacity:0}}
+  & dialog{opacity:0;transition:opacity .15s var(--px-ease),display .15s allow-discrete,overlay .15s allow-discrete}
+  & dialog[open]{opacity:1}
+  & dialog::backdrop{opacity:0;transition:opacity .15s,display .15s allow-discrete,overlay .15s allow-discrete}
+  & dialog[open]::backdrop{opacity:1}
+  @starting-style{& dialog[open],& dialog[open]::backdrop{opacity:0}}
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ #pxlab-studio *,#pxlab-studio *::before,#pxlab-studio *::after{transition:none!important;animation:none!important}
+}
+#pxlab-studio #px-zoneTools{flex-direction:column;align-items:stretch;gap:7px}
+#pxlab-studio #px-zoneTools :is(#px-newCanvas,#px-scaleRef,#px-crop,#px-uploadCanvas){
+ width:112px;height:36px;padding:0 10px;gap:7px;border-radius:9px;font-size:13px;justify-content:center
+}
+#pxlab-studio #px-zoneTools .canvasTool svg{width:17px;height:17px}
+#pxlab-studio[data-mode=expand] #px-film .pic[draggable=true]{cursor:grab}
+#pxlab-studio[data-mode=expand] #px-film .pic[draggable=true]:active{cursor:grabbing}
+
+/* Workspace navigation stays the same size across desktop windows. */
+#pxlab-studio .bar nav[aria-label]{
+ display:flex;justify-content:center;gap:clamp(2px,.6vw,16px);align-items:stretch
+}
+#pxlab-studio .bar nav[aria-label] button[data-tab]{
+ height:60px;display:inline-flex;flex-direction:row;align-items:center;
+ font-size:18px;line-height:1.2;font-weight:700;gap:7px;padding:2px 10px 0;white-space:nowrap
+}
+#pxlab-studio .bar nav[aria-label] button[data-tab] svg{display:inline-block;width:20px;height:20px;flex:0 0 20px;stroke-width:2}
+@media(max-width:1450px){
+ #pxlab-studio .bar{flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:6px 12px 0}
+ #pxlab-studio .bar .systemBar{margin-left:auto}
+ #pxlab-studio .bar nav[aria-label]{order:5;flex:1 0 100%;gap:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid #2b2d34;margin-top:5px}
+ #pxlab-studio .bar nav[aria-label] button[data-tab]{height:46px;padding-inline:0}
+ #pxlab-studio .bar .gear{height:36px}
+}
+@media(max-width:740px){
+ #pxlab-studio .bar nav[aria-label]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #pxlab-studio .bar nav[aria-label] button[data-tab]{height:42px}
+}
+@media(max-width:370px){
+ #pxlab-studio .bar nav[aria-label]{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

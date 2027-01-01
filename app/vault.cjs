@@ -4,7 +4,7 @@
 const fs=require('node:fs'),io=fs.promises,path=require('node:path'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),home=path.join(root,'History');
 const names={gen:'TextToImage',edit:'ImageToImage',expand:'Outpaint',sr:'Upscale',matte:'Cutout'};
-const labels={gen:'文生图',edit:'图生图',expand:'图片扩展',sr:'高清放大',matte:'图片抠图'};
+const labels={gen:'文生图',edit:'图片编辑',expand:'图片扩展',sr:'高清放大',matte:'图片抠图'};
 const manifest='metadata.json',image='result.png',thumb='preview.webp';
 function ensure(ok,msg='历史记录格式无效'){if(!ok)throw Error(msg)}
 async function folder(base,...parts){
@@ -29,8 +29,9 @@ async function init(warnings=[]){
  const legacy=path.join(root,'历史记录'),groups=await children(legacy);
  for(const mode of Object.keys(names)){
   await openDir(mode);
-  if(!groups.includes(labels[mode]))continue;
-  const old=path.join(legacy,labels[mode]);
+  for(const label of mode==='edit'?['图生图',labels.edit]:[labels[mode]]){
+  if(!groups.includes(label))continue;
+  const old=path.join(legacy,label);
   for(const month of await children(old)){
    if(!/^\d{4}-\d{2}$/.test(month))continue;
    const from=path.join(old,month);
@@ -67,6 +68,7 @@ async function init(warnings=[]){
    await prune(from)
   }
   await prune(old)
+  }
  }
  if(groups.length)await prune(legacy)
 }
@@ -90,7 +92,7 @@ function kind(h){
  if(h.toString('ascii',0,4)==='RIFF'&&h.toString('ascii',8,12)==='WEBP')return 'webp';
  throw Error('历史文件需要 PNG、JPEG 或 WebP')
 }
-const fileOK=n=>/^(result\.png|preview\.webp|source_(0[1-9]|10)\.(png|jpg|webp)|reference_(0[1-9]|10)\.webp)$/.test(n);
+const fileOK=n=>/^(result\.png|preview\.webp|source_(0[1-9]|1[01])\.(png|jpg|webp)|reference_(0[1-9]|1[01])\.webp)$/.test(n);
 async function serve(s){
  const [id,raw,...rest]=s.split('/'),file=decodeURIComponent(raw);
  ensure(!rest.length&&fileOK(file));
@@ -100,7 +102,11 @@ async function serve(s){
 }
 function packet(row){
  const {id,mode,result,inputs,refIndex,state,crop,created}=row;
- ensure(parse(id).mode===mode&&result.type===labels[mode]&&Array.isArray(inputs)&&inputs.length<=10);
+ if(mode==='edit'&&result.type==='图生图'){
+  result.type=labels.edit;
+  if(typeof result.name==='string')result.name=result.name.replace(/ · 图生图$/,' · 图片编辑')
+ }
+ ensure(parse(id).mode===mode&&result.type===labels[mode]&&Array.isArray(inputs)&&inputs.length<=11);
  return {mode,created,result:{...result,historyId:id,historyTime:created,url:endpoint(id,image),thumb:endpoint(id,thumb)},refIndex,state,crop,
   inputs:inputs.map((v,i)=>{
    ensure(['png','jpg','webp'].includes(v.ext));
@@ -134,7 +140,7 @@ async function list(){
 function meta(r){
  ensure(r&&r.params&&Number.isSafeInteger(r.w)&&Number.isSafeInteger(r.h)&&r.w>0&&r.h>0&&r.w*r.h<=72000000);
  const obj={};
- for(const k of ['type','name','w','h','model','params','prompt','enhanced','loras','elapsedMs','run','effects','input','parent','parentID','originalPrompt'])if(r[k]!==undefined)obj[k]=r[k];
+ for(const k of ['type','name','w','h','model','params','prompt','loras','elapsedMs','run','effects','input','parent','parentID','originalPrompt'])if(r[k]!==undefined)obj[k]=r[k];
  return {...obj,cat:'未分类'}
 }
 // One streamed request per run. The hidden temp directory is published only
@@ -149,7 +155,7 @@ async function save(req){
     ensure(end<=1000000);
     const {mode,result,inputs,sizes,refIndex,state,crop}=JSON.parse(pending.subarray(0,end));
     chunk=pending.subarray(end+1);pending=null;
-    ensure(labels[mode]===result.type&&Array.isArray(inputs)&&inputs.length<=10);
+    ensure(labels[mode]===result.type&&Array.isArray(inputs)&&inputs.length<=11);
     ensure(mode==='edit'?inputs.length>=1&&Number.isInteger(refIndex)&&refIndex>=0&&refIndex<inputs.length:inputs.length===(mode==='gen'?0:1));
     ensure(Array.isArray(sizes)&&sizes.length===2+inputs.length*(mode==='edit'?2:1)&&sizes.every(n=>Number.isSafeInteger(n)&&n>=12&&n<=400000000));
     ensure(sizes.reduce((a,b)=>a+b,0)<=1800000000,'单条历史文件过大');

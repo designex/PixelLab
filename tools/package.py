@@ -31,16 +31,16 @@ def native(base):
     src = base/'source'
     def run(*args):
         subprocess.run(zig+list(args),cwd=src,check=True)
-    run('rc','/fo','launcher.res','launcher.rc')
+    from desktop import build_host
+    build_host(base)
     for name,target,subsystem,libs in [
-        ('launcher','PixelLab.exe','windows',['launcher.res','-luser32']),
         ('pixelshell','runtime/PixelShell.exe','windows',['-lshell32','-lole32','-luser32']),
         ('worker','runtime/sd/PixelEngine.exe','console',['-luser32'])]:
         run('cc','-target','x86_64-windows-gnu','-Oz','-g0','-fno-stack-protector','-c',name+'.c','-o',name+'.obj')
         run('cc','-target','x86_64-windows-gnu','-nostdlib','-Wl,--subsystem,'+subsystem,
             '-Wl,--entry,mainCRTStartup','-s',name+'.obj',*libs,'-lkernel32','-o',str(base/target))
         (src/(name+'.obj')).unlink()
-    (src/'launcher.res').unlink()
+
 
 def gallery(base):
     rev='90f22e6a7490f543ce7255ebc2a0e5da544807fa'
@@ -69,7 +69,7 @@ def runtime(base):
     shutil.copyfile(node,rt/'node.exe')
     archives={
         'sd':('leejet/stable-diffusion.cpp/releases/download/master-1351-c86b7ed/sd-master-c86b7ed-bin-win-vulkan-x64.zip','09ad5ecbfa4f54acb17f9e4ea94efcd42aa8bf993308e7990dfa057055fef0ca'),
-        'pe':('ggml-org/llama.cpp/releases/download/b13744/llama-b13744-bin-win-vulkan-x64.zip','9b9c97dff897fd11fb55bfb3e70b182cd063fe55c529c0339a29feae8364565e')}
+    }
     manifest=json.loads((tools/'engine-files.json').read_text())
     for key,(url,digest) in archives.items():
         with zipfile.ZipFile(fetch(key+'.zip','https://github.com/'+url,digest)) as z:
@@ -91,12 +91,12 @@ with TemporaryDirectory() as d:
     base=Path(d)/'PixelLab'
     (base/'runtime/sd').mkdir(parents=True)
     for sub in ['app','source','notices']:
-        shutil.copytree(root/sub,base/sub,ignore=shutil.ignore_patterns('__pycache__','covers','thumbs'))
+        shutil.copytree(root/sub,base/sub,ignore=shutil.ignore_patterns('__pycache__','covers','thumbs','build'))
     shutil.copyfile(root/'使用说明.txt',base/'使用说明.txt')
     with ThreadPoolExecutor(3) as pool:
         for result in [pool.submit(fn,base) for fn in (native,gallery,runtime)]:
             result.result()
-    for path in ['PixelLab.exe','runtime/PixelShell.exe','runtime/sd/PixelEngine.exe','runtime/sd/stable-diffusion.dll','runtime/matte/packages/torch/lib/torch_cpu.dll','runtime/matte/packages/packaging/version.py','runtime/pe/llama-server.exe']:
+    for path in ['PixelLab.exe','runtime/desktop/WebView2Loader.dll','runtime/PixelShell.exe','runtime/sd/PixelEngine.exe','runtime/sd/stable-diffusion.dll','runtime/matte/packages/torch/lib/torch_cpu.dll','runtime/matte/packages/packaging/version.py']:
         if not (base/path).is_file():
             raise FileNotFoundError(path)
     out=dist/f'PixelLab-v{version}-Windows-x64.zip'

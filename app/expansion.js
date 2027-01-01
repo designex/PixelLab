@@ -36,20 +36,6 @@ const Expansion=(()=>{
   }
   return scale(lo)
  }
- // Only the outer edge of the working canvas needs grid padding. Never
- // quantize the source or the requested margins. Crop the extra pixels at output.
- function placement(box,w,h){
-  if(!valid(box,w,h))throw Error('请检查扩图边距');
-  const {W,H}=budget(w,h);
-  const cropX=box.left>box.right?W-w:0,cropY=box.top>box.bottom?H-h:0;
-  return {W,H,cropX,cropY,x:cropX+box.left,y:cropY+box.top,width:box.w,height:box.h}
- }
- const instruction=scene=>"Outpaint the image: replace the solid gray areas with a seamless continuation of the scene, keeping the existing picture unchanged."+(scene?.trim()?' Scene: '+scene.trim():'');
- function profile(key){
-  if(key!=='q')throw Error('请使用 Qwen-Image-2.1 标准版');
-  return {sampler:'Euler',scheduler:'flux',steps:40,cfg:1}
- }
- const adapter=key=>key==='q'?'ob':null;
  // Qwen edit shares the preset envelope, but has no outpaint margins.
  function fitEdit({w,h}){
   if(!budget(w,h).blocked)return {w,h};
@@ -62,8 +48,8 @@ const Expansion=(()=>{
    const W=Math.max(1,Math.round(w*n/longest)),H=Math.max(1,Math.round(h*n/longest));
    if(!budget(W,H).blocked)return {w:W,h:H}
   }
-  throw Error('无法计算图生图尺寸')
+  throw Error('无法计算图片编辑尺寸')
  }
- return {editTarget,fitEdit,grid,Mi,presets,threshold,edge,ceiling,budget,layout,valid,reduce,placement,profile,instruction,adapter}
+ return {editTarget,fitEdit,grid,Mi,presets,threshold,edge,ceiling,budget,layout,valid,reduce}
 })();
 if(typeof module!=='undefined')module.exports=Expansion;

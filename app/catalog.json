@@ -24,30 +24,6 @@
     "align": 32
   },
   {
-    "id": "q",
-    "name": "Qwen-Image-2.1 · INT8",
-    "kind": "main",
-    "repo": "Comfy-Org/Qwen-Image-2.1",
-    "revision": "aacf31a6d48e707f352ecba714cee0680da3479b",
-    "parts": [
-      {
-        "remote": "diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
-        "local": "qwen_image_2.1_int8_convrot.safetensors",
-        "size": 7256783064,
-        "sha": "cb74113cb03faecd79611b01fd7fd642f0aa60d6f0b95086abee214d75eaa57d"
-      }
-    ],
-    "family": "Qwen",
-    "size": 7256783064,
-    "needs": [
-      "q",
-      "tq",
-      "vq"
-    ],
-    "folder": "Qwen-Image-2.1",
-    "align": 32
-  },
-  {
     "id": "kt",
     "name": "Krea 2 Turbo · INT8",
     "kind": "main",
@@ -201,96 +177,6 @@
     "size": 167666902
   },
   {
-    "id": "pet",
-    "name": "PE · T2I 提示词增强",
-    "family": "Qwen",
-    "kind": "text",
-    "repo": "prithivMLmods/Qwen-Image-2.1-PE-T2I-GGUF",
-    "revision": "e18d4a3e0830ab157770738b16830e6fcf5f57d4",
-    "parts": [
-      {
-        "remote": "Qwen-Image-2.1-PE-T2I.Q4_K_M.gguf",
-        "local": "Qwen-Image-2.1-PE-T2I.Q4_K_M.gguf",
-        "size": 5629108864,
-        "sha": "340feb42c784e35b704a0f0d8d1c679a3fe60437bd9ea44a7a6fd2d730470506"
-      }
-    ],
-    "size": 5629108864,
-    "pe": true
-  },
-  {
-    "id": "pei",
-    "name": "PE · I2I 指令增强",
-    "family": "Qwen",
-    "kind": "text",
-    "repo": "prithivMLmods/Qwen-Image-2.1-PE-I2I-GGUF",
-    "revision": "55b9c1a326599e142d59bcad8715d5601ccf8daa",
-    "parts": [
-      {
-        "remote": "Qwen-Image-2.1-PE-I2I.Q4_K_M.gguf",
-        "local": "Qwen-Image-2.1-PE-I2I.Q4_K_M.gguf",
-        "size": 5629108864,
-        "sha": "a5c6cb28cbaf838834d1335c8392619af5809d9fe95d0ebd321e15751866dfe9"
-      }
-    ],
-    "size": 5629108864,
-    "pe": true
-  },
-  {
-    "id": "pev",
-    "name": "PE · I2I 视觉投影",
-    "family": "Qwen",
-    "kind": "text",
-    "repo": "prithivMLmods/Qwen-Image-2.1-PE-I2I-GGUF",
-    "revision": "55b9c1a326599e142d59bcad8715d5601ccf8daa",
-    "parts": [
-      {
-        "remote": "Qwen-Image-2.1-PE-I2I.mmproj-bf16.gguf",
-        "local": "Qwen-Image-2.1-PE-I2I.mmproj-bf16.gguf",
-        "size": 921704608,
-        "sha": "8dedb71dbc3092dc47de9108ad373d68a12854e2527d59bd9399601738f3bce1"
-      }
-    ],
-    "size": 921704608,
-    "pe": true
-  },
-  {
-    "id": "pht",
-    "name": "PE · T2I 系统指令",
-    "family": "Qwen",
-    "kind": "text",
-    "repo": "Qwen/Qwen-Image-2.1-PE-T2I",
-    "revision": "f3ed7985c788ad75b3ab7223e0c4c51e2a43545b",
-    "parts": [
-      {
-        "remote": "system_prompt.txt",
-        "local": "Qwen-Image-2.1-PE-T2I-system_prompt.txt",
-        "size": 10045,
-        "sha": "a77c9a06c59b120741141d9514b95682bb8761d02bec49ca61def7b2b3d9fb99"
-      }
-    ],
-    "size": 10045,
-    "pe": true
-  },
-  {
-    "id": "phi",
-    "name": "PE · I2I 系统指令",
-    "family": "Qwen",
-    "kind": "text",
-    "repo": "Qwen/Qwen-Image-2.1-PE-I2I",
-    "revision": "72927bc08afc99b7888ceb7d7d51a12db3700bbd",
-    "parts": [
-      {
-        "remote": "system_prompt.txt",
-        "local": "Qwen-Image-2.1-PE-I2I-system_prompt.txt",
-        "size": 18344,
-        "sha": "e378fea686a1431581ba4c654d332ae96adad633f144ae738ec8ce9c4fd66439"
-      }
-    ],
-    "size": 18344,
-    "pe": true
-  },
-  {
     "id": "blite",
     "name": "BiRefNet v2 · 极速抠图",
     "kind": "matte",
@@ -368,23 +254,6 @@
     "size": 624812706,
     "needs": [
       "bcod"
-    ]
-  },
-  {
-    "id": "ob",
-    "name": "P-Q-Image-2.1-Outpaint Base · v0.1 BF16",
-    "kind": "outpaint",
-    "family": "Qwen",
-    "repo": "PrunaAI/P-Q-Image-2.1-Outpaint-Comfy",
-    "revision": "541fe431471594402b64d144be6f6612444031c8",
-    "size": 167848600,
-    "parts": [
-      {
-        "remote": "p_q_image_2.1_outpaint_base_v0.1_comfyui_bf16.safetensors",
-        "local": "p_q_image_2.1_outpaint_base_v0.1_comfyui_bf16.safetensors",
-        "size": 167848600,
-        "sha": "8d2d4884445a99d5c8d0e0fdb8f86a3646a7cd28d55f2e7181c8c261db8fe418"
-      }
     ]
   }
 ]

@@ -3,7 +3,7 @@ const path=require('node:path'),fs=require('node:fs'),io=fs.promises;
 const {catalog,regular}=require('./engine.cjs');
 const db=path.resolve(__dirname,'../data'),root=path.dirname(db),file=path.join(db,'preferences.json');
 const windows=process.platform==='win32';
-const adapterOwners={ob:'q'};
+
 const oldFamilyFolders={Qwen:'Qwen-Image-2.1',Krea:'Krea-2'};
 const defaults={backend:'vulkan',idle:10,ram:8,vram:3,tile:'auto',batch:true};
 const projections=[{id:'mmq',family:'Qwen',kind:'text',name:'Qwen3-VL 8B 视觉投影'}];
@@ -44,17 +44,16 @@ async function persist(next){
 const isCustom=id=>!!settings.files[id];
 const adapters=(m,dirs)=>settings.lora[m.id]||path.join(dirs.lora,m.folder);
 const folder=(m,dirs)=>{
- if(m.kind==='outpaint')return adapters(find(adapterOwners[m.id]),dirs);
+
  return settings.dirs[m.id]||(m.align?path.join(dirs.main,m.folder):dirs[m.kind])
 };
 // Prefer the versioned directory. For upgrades, accept only the precise legacy
 // standard file, never other adapters or another version's scans. No files move.
 function standardPath(m,dirs){
  const name=m.parts?.[0]?.local||m.id+'.gguf',dir=folder(m,dirs),target=path.join(dir,name);
- if(!m.align&&m.kind!=='outpaint')return target;
- if(m.align&&settings.dirs[m.id]||m.kind==='outpaint'&&settings.lora[adapterOwners[m.id]])return target;
+ if(!m.align||settings.dirs[m.id])return target;
  if(fs.existsSync(target))return target;
- const old=m.align?[dirs.main]:[settings.dirs[m.id],settings.lora[m.family],path.join(dirs.lora,oldFamilyFolders[m.family])];
+ const old=[dirs.main];
  for(const from of old){
   if(!from||samePath(dir,from))continue;
   const f=path.join(from,name);
@@ -64,7 +63,7 @@ function standardPath(m,dirs){
 }
 const fileOf=(m,dirs)=>settings.files[m.id]||standardPath(m,dirs);
 const projector=(m,dirs)=>m.family==='Qwen'&&/\.gguf$/i.test(fileOf(find(m.needs[1]),dirs))?'mmq':null;
-const supported=m=>m.id==='pev'?['.gguf']:['pht','phi'].includes(m.id)?['.txt']:!m.parts?['.gguf']:m.kind==='main'||m.kind==='text'?['.safetensors','.sft','.gguf']:['.safetensors','.sft'];
+const supported=m=>!m.parts?['.gguf']:m.kind==='main'||m.kind==='text'?['.safetensors','.sft','.gguf']:['.safetensors','.sft'];
 const statKey=s=>[s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs].join(':');
 const memo=new Map();
 async function inspect(m,target,st){
@@ -74,10 +73,7 @@ async function inspect(m,target,st){
  const fd=await io.open(target,'r');let format;
  try{
   const head=Buffer.alloc(24);await fd.read(head,0,24,0);
-if(ext==='.txt'){
-   if(st.size<20||st.size>250000||!(await io.readFile(target,'utf8')).includes('rewritten_prompt'))throw Error('请使用对应 PE 模型的 system_prompt.txt');
-   format='TXT'
-  }else if(ext==='.gguf'){
+  if(ext==='.gguf'){
    const version=head.readUInt32LE(4),count=head.readBigUInt64LE(8);
    if(head.toString('ascii',0,4)!=='GGUF'||![2,3].includes(version)||count<1n||count>1000000n||head.readBigUInt64LE(16)>1000000n||st.size<1024)throw Error('GGUF 文件头无效或文件不完整，请选择完整的 GGUF v2 / v3 权重');
    if(/-\d{5}-of-\d{5}\.gguf$/i.test(target))throw Error('当前只接受单文件 GGUF，请选择完整的单文件量化版');
@@ -90,9 +86,7 @@ if(ext==='.txt'){
    let end=0;
    for(const name of names){const q=obj[name]?.data_offsets;if(!Array.isArray(q)||q.length!==2||!q.every(a=>Number.isSafeInteger(a)&&a>=0)||q[0]>q[1]||q[1]+8+n>st.size)throw Error('模型张量位置异常，文件可能未下载完整');end=Math.max(end,q[1])}
    if(!end||end+n+8!==st.size)throw Error('模型数据不完整或有多余数据');
-   if(m.kind==='outpaint'){
-    if(st.size!==m.size||obj.__metadata__?.source_file!==m.parts[0].local.replace('_comfyui_bf16',''))throw Error('请选择 '+m.parts[0].local+' 对应的专用权重');
-   }else if(names.some(k=>/lora_(down|up|a|b)[._]/i.test(k)))throw Error('检测到 LoRA，请放入对应系列的 LoRA 目录');
+   if(names.some(k=>/lora_(down|up|a|b)[._]/i.test(k)))throw Error('检测到 LoRA，请放入对应系列的 LoRA 目录');
    if(m.kind==='matte'){
     if(!obj['decoder.pyramid_necks.0.weight']||!obj['decoder.conv_out1.weight']||
       !!obj['bb.layer.0.mlp.gate_proj.weight']!==(m.id==='blite')||
@@ -110,7 +104,7 @@ async function describe(m,dirs,cache){
  const dest=fileOf(m,dirs),custom=isCustom(m.id),dir=folder(m,dirs),p={path:dest,dir,custom,basename:path.basename(dest),format:'',present:false,ok:false,verified:false,size:0};
  const st=await regular(dest);if(!st)return p;
  p.present=true;p.size=st.size;
- if(custom){try{p.format=await inspect(m,dest,st);p.ok=!(m.kind==='outpaint'&&cache.get(dest)?.fp===statKey(st)&&cache.get(dest).ok===false)}catch(e){p.issue=e.message}}
+ if(custom){try{p.format=await inspect(m,dest,st);p.ok=true}catch(e){p.issue=e.message}}
  else if(m.parts){
   const hit=cache.get(dest);const valid=hit?.fp===statKey(st)&&hit.sha===m.parts[0].sha?hit.ok:null;
   p.ok=st.size===m.size&&valid!==false;p.verified=valid===true;p.format=path.extname(dest).toLowerCase()==='.gguf'?'GGUF':'Safetensors'
@@ -118,7 +112,7 @@ async function describe(m,dirs,cache){
  return p
 }
 async function loraFiles(m,dirs){
- const base=adapters(m,dirs),found=[],seen=new Set(),reserved=['ob'].flatMap(id=>pathsOf(find(id),dirs));
+ const base=adapters(m,dirs),found=[],seen=new Set();
  async function walk(folder,prefix,depth){
   if(depth>16||found.length>=10000)return;
   let items;try{items=await io.readdir(folder,{withFileTypes:true})}catch(e){if(e.code==='ENOENT')return;throw e}
@@ -128,12 +122,8 @@ async function loraFiles(m,dirs){
    if(it.isDirectory())await walk(dest,name+'/',depth+1);
    else if(it.isFile()&&/\.(safetensors|sft|gguf)$/i.test(it.name)){
     const k=dest.toLowerCase();
-    if(/^krea2_anypaint_rank32\.safetensors$/i.test(it.name)||seen.has(k)||reserved.some(f=>samePath(f,dest)))continue;
-    const official=['ob'].find(id=>find(id).parts[0].local.toLowerCase()===it.name.toLowerCase());
-    if(official)continue;
-    const dedicated=/^p_q_image_2\.1_outpaint_/i.test(it.name);
-    if(dedicated&&(m.family!=='Qwen'||/^p_q_image_2\.1_outpaint_(6step|8step|6_step|8_step)/i.test(it.name)||m.id!=='q'||/outpaint_turbo/i.test(it.name)))continue;
-    const st=await regular(dest);if(st?.size>0){found.push({name,dedicated,path:dest,size:st.size,fp:statKey(st)});seen.add(k)}
+    if(/^krea2_anypaint_rank32\.safetensors$/i.test(it.name)||seen.has(k)||/^p_q_image_2\.1_outpaint_/i.test(it.name))continue;
+    const st=await regular(dest);if(st?.size>0){found.push({name,path:dest,size:st.size,fp:statKey(st)});seen.add(k)}
    }
   }
  }
@@ -155,7 +145,7 @@ async function configure(v,dirs){
  }
  if(!['dir','lora'].includes(op)||op==='lora'&&!m.align)throw Error('无效目录选项');
  await io.mkdir(dest,{recursive:true});if(!(await io.stat(dest)).isDirectory())throw Error('请选择文件夹');
- if(op==='lora'||m.kind==='outpaint')return modify('lora',adapterOwners[m.id]||m.id,dest);
+ if(op==='lora')return modify('lora',m.id,dest);
  return modify('dirs',m.id,dest)
 }
 const supportsVersions=m=>!!m;
@@ -172,7 +162,7 @@ function pathsOf(m,dirs){
    const hidden=settings.hidden[m.id]||[];
    for(const f of fs.readdirSync(base,{withFileTypes:true})){
     if(!f.isFile()||f.name.startsWith('.')||!supported(m).includes(path.extname(f.name).toLowerCase()))continue;
-    if(catalog.some(v=>v.parts[0].local.toLowerCase()===f.name.toLowerCase())||/^p_q_image_2\.1_outpaint_/i.test(f.name))continue;
+    if(/^qwen_image_2[.]1_int8_convrot[.]safetensors$/i.test(f.name)||catalog.some(v=>v.parts[0].local.toLowerCase()===f.name.toLowerCase())||/^p_q_image_2\.1_outpaint_/i.test(f.name))continue;
     const full=path.join(base,f.name);
     if(!hidden.some(p=>samePath(p,full)))list.push(full)
    }
@@ -258,8 +248,6 @@ async function variantAction(m,v,dirs){
    const dest=path.resolve(raw);
    if(!m.parts||!samePath(dest,standard)||already?.size!==m.size){
     const exact=catalog.find(x=>x.id!==id&&x.parts[0].local.toLowerCase()===path.basename(dest).toLowerCase());
-    const baseName=path.basename(dest).toLowerCase();
-    if(m.pe&&((['pet','pht'].includes(m.id)&&baseName.includes('i2i'))||(['pei','phi','pev'].includes(m.id)&&baseName.includes('t2i'))||(/mmproj/.test(baseName)&&m.id!=='pev')))throw Error('请选择与 '+m.name+' 一致的文件');
     if(exact)throw Error('「'+path.basename(dest)+'」属于 '+exact.name+'，请选择对应模型');
     try{await inspect(m,dest,await regular(dest))}catch(e){throw Error(path.basename(dest)+' · '+e.message)}
     next.hidden[id]=(next.hidden[id]||[]).filter(p=>!samePath(p,dest));add(dest)
@@ -298,11 +286,21 @@ function choose(v,dirs){
  return require('./shell.cjs').choose(base,supported(m).map(s=>'*'+s).join(';'),browse,v.op==='multi')
 }
 
-async function setComfy(dir,matte=false){
+async function mattePython(root){
+ if(root)for(const code of [root,path.join(root,'ComfyUI')]){
+  if(!await regular(path.join(code,'comfy','sd.py')))continue;
+  for(const parent of [root,code,path.dirname(code)])for(const exe of ['python_embeded/python.exe','python_embedded/python.exe','python/python.exe','venv/Scripts/python.exe','.venv/Scripts/python.exe']){
+   const python=path.join(parent,exe);
+   if(await regular(python))return python
+  }
+ }
+ throw Error('请选择带 Python 的 ComfyUI 整合包根目录。也可直接使用内置 CPU 环境。')
+}
+async function setComfy(dir){
  const next=structuredClone(settings);
- if(dir){if(!safePath(dir))throw Error('需要本地 ComfyUI 根目录');await require('./enhance.cjs').locate(dir,matte);next.comfy=dir}
+ if(dir){if(!safePath(dir))throw Error('需要本地 ComfyUI 根目录');await mattePython(dir);next.comfy=dir}
  else delete next.comfy;
  await persist(next)
 }
-module.exports={standardPath,comfyDir:()=>settings.comfy||'',setComfy,versions,knownVersion,purge,supportsVersions,samePath,init,find,pref,performance:value=>modify('perf',null,value),isCustom,folder,fileOf,adapters,loraFiles,statKey,configure,choose,describe,projector,projections,inspect};
+module.exports={mattePython,standardPath,comfyDir:()=>settings.comfy||'',setComfy,versions,knownVersion,purge,supportsVersions,samePath,init,find,pref,performance:value=>modify('perf',null,value),isCustom,folder,fileOf,adapters,loraFiles,statKey,configure,choose,describe,projector,projections,inspect};
 

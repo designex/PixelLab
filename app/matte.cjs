@@ -1,6 +1,6 @@
 'use strict';
 const {spawn}=require('node:child_process'),path=require('node:path'),fs=require('node:fs/promises'),os=require('node:os');
-const models=require('./models.cjs'),pe=require('./enhance.cjs');
+const models=require('./models.cjs');
 const script=path.join(__dirname,'matte.py'),local=path.resolve(__dirname,'../runtime/matte/python.exe');
 function infer(python,gpu,file,key,cwd,report,signal){
  signal.throwIfAborted();
@@ -42,7 +42,7 @@ async function run(v,dirs,cwd,report,signal){
  if(os.freemem()<threshold)throw Error('抠图需要预留约 '+(threshold/1024**3).toFixed(1)+' GiB 可用内存，请先释放内存。');
  if(v.gpu&&models.comfyDir()){
   try{
-   const {python}=await pe.locate(models.comfyDir(),true);
+   const python=await models.mattePython(models.comfyDir());
    return await infer(python,true,file,v.key,cwd,report,signal)
   }catch(e){
    signal.throwIfAborted();

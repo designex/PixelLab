@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),io=fs.promises,path=require('node:path'),crypto=require('node:crypto');
 const catalog=require('./catalog.json');
-const keys={main:'diffusion_models',lora:'loras',outpaint:'loras',text:'text_encoders',vae:'vae',sr:'upscale_models',matte:'background_removal'};
+const keys={main:'diffusion_models',lora:'loras',text:'text_encoders',vae:'vae',sr:'upscale_models',matte:'background_removal'};
 const sources=['auto','ms','mirror','hf'];
 const live=new Set(['queued','loading','verify','pausing','canceling']);
 const regular=async f=>{try{let s=await io.lstat(f);return s.isFile()?s:null}catch(e){if(e.code==='ENOENT')return null;throw e}};

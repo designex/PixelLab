@@ -1,15 +1,15 @@
 'use strict';
 const cuda=require('./cuda.cjs');
-const http=require('node:http'),fs=require('node:fs'),io=fs.promises,path=require('node:path'),crypto=require('node:crypto'),{spawn,execFile}=require('node:child_process');
+const http=require('node:http'),fs=require('node:fs'),io=fs.promises,path=require('node:path'),crypto=require('node:crypto');
 const {Transfers,keys,regular,sources}=require('./engine.cjs');
 const models=require('./models.cjs'),resident=require('./resident.cjs'),monitor=require('./monitor.cjs');
-const engine=require('./infer.cjs'),net=require('node:net');
+const engine=require('./infer.cjs');
 const root=path.resolve(__dirname,'..'),db=path.join(root,'data'),conf=path.join(db,'settings.json');
 const vault=require('./vault.cjs');
-const headless=process.argv.includes('--headless'),windows=process.platform==='win32',manager=new Transfers();
+const desktop=process.argv.includes('--desktop'),windows=process.platform==='win32',manager=new Transfers();
 const secret=crypto.randomBytes(24).toString('hex'),prefix='/'+secret+'/';
 const defaults=Object.fromEntries(Object.entries(keys).map(([k,v])=>[k,path.join(root,'models',v)]));
-let config={paths:defaults,source:'auto'},origin,alive=Date.now(),changes=Promise.resolve();
+let config={paths:defaults,source:'auto'},origin,changes=Promise.resolve();
 const persistentPath=p=>p.startsWith(root+path.sep)?path.relative(root,p):p;
 const fail=s=>{throw Error(s)};
 async function atomic(file,record){
@@ -193,7 +193,7 @@ async function classify(ids,cat){
 }
 
 const read=async id=>{const rec=JSON.parse(await io.readFile(recordPath(id),'utf8'));if(rec.id!==id)fail('作品记录已损坏');return rec};
-function dto(a){return {...a,type:a.type==='图片编辑'?'图生图':a.type,file:path.basename(photoPath(a)),path:photoPath(a),url:'image/'+a.id}}
+function dto(a){return {...a,type:a.type==='图生图'?'图片编辑':a.type,file:path.basename(photoPath(a)),path:photoPath(a),url:'image/'+a.id}}
 async function gallery(){
  const works=[];
  for(const entry of await io.readdir(path.join(db,'works'),{withFileTypes:true})){
@@ -217,7 +217,7 @@ async function saveImage(req){
     if(i<0||pending.length<i+25){if(pending.length>600000)fail('作品描述过长');continue}
     if(i>550000)fail('作品描述过长');
     const meta=JSON.parse(pending.subarray(0,i).toString('utf8'));chunk=pending.subarray(i+1);
-    if(!['文生图','图生图','图片扩展','高清放大','图片抠图'].includes(meta.type))fail('未知作品类型');
+    if(!['文生图','图片编辑','图片扩展','高清放大','图片抠图'].includes(meta.type))fail('未知作品类型');
     if(!/^data:image\/(webp|png|jpeg);base64,/.test(meta.thumb))fail('缺少缩略图');
     if(chunk.readUInt32BE(0)!==0x89504e47||chunk.readUInt32BE(4)!==0x0d0a1a0a||chunk.readUInt32BE(16)!==meta.w||chunk.readUInt32BE(20)!==meta.h)fail('PNG 尺寸不正确');
     if(!Array.isArray(meta.loras)||meta.loras.length>5)fail('单次最多选择 5 个 LoRA');
@@ -254,8 +254,6 @@ async function trash(ids,removed){
  }
  return {ok:true}
 }
-const openExe=(file,args,onError=fatal)=>{const p=spawn(file,args,{detached:true,windowsHide:false,stdio:'ignore'});p.once('error',onError);p.unref()};
-const sys=process.env.SystemRoot||'C:\\Windows';
 const {reveal}=require('./shell.cjs');
 async function rename(v){
  const a=await read(v.id);if(a.removed||a.type==='上传')fail('此资产已移除');
@@ -357,10 +355,6 @@ async function api(verb,v){
    return {...await api('initial',{}),rebuilt:true}
   }
   case 'initial':{
-   if(windows&&!headless&&maximizeNext){
-    maximizeNext=false;
-    execFile(path.join(root,'runtime/PixelShell.exe'),['maximize'],{windowsHide:false,timeout:4000},()=>{});
-   }
    if(repair)return {repair};
    return {root:assetDir,historyDir:vault.home,migrationWarnings,history:await vault.list(),comfy:models.comfyDir(),perf:models.pref(),...config,works:await gallery(),...await engine.inventory(config.paths),jobs:manager.state()}
   }
@@ -416,7 +410,7 @@ async function dispatch(req,res){
   const file=req.url.slice(prefix.length);
   res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
-  alive=Date.now();
+
   if(req.method==='GET'){
    let target;
    if(/^(covers|thumbs)\/[a-z0-9-]+\.webp$/.test(file)&&demoIndex.has(path.basename(file,'.webp')))target=path.join(__dirname,file);
@@ -442,38 +436,41 @@ async function dispatch(req,res){
   }else json(await api(op,values))
  }catch(e){if(!res.headersSent){res.statusCode=400;json({error:e.message,missing:e.missing||[]})}else res.end()}
 }
-let maximizeNext=false;
-function launch(url){
- if(!windows||headless)return;
- const flags=['--app='+url,'--user-data-dir='+path.join(db,'DesktopProfile'),'--start-maximized','--disable-background-mode','--disable-session-crashed-bubble','--no-first-run','--no-default-browser-check'];
- for(const base of [process.env['ProgramFiles(x86)'],process.env.ProgramFiles,process.env.LOCALAPPDATA].filter(Boolean)){
-  for(const bin of ['Microsoft/Edge/Application/msedge.exe','Google/Chrome/Application/chrome.exe']){
-   const app=path.join(base,bin);
-   if(fs.existsSync(app)){maximizeNext=true;openExe(app,flags,()=>openExe(path.join(sys,'explorer.exe'),[url]));return}
-  }
- }
- openExe(path.join(sys,'explorer.exe'),[url])
-}
+let server,closing=false,started=false;
 async function start(){
+ if(started)return;
+ started=true;
  await setup();
- const httpd=http.createServer(dispatch);
- httpd.listen(0,'127.0.0.1',()=>{
-  origin='http://127.0.0.1:'+httpd.address().port;
-  const url=origin+prefix;
-  console.log('PixelLab 0.0.28  |  '+url);launch(url);
-  if(!headless)setInterval(()=>{if(manager.active()||engine.progress().busy||cuda.status().active)alive=Date.now();else if(Date.now()-alive>150000)resident.close().finally(()=>process.exit(0))},10000).unref()
+ if(closing)return;
+ server=http.createServer(dispatch);
+ server.once('error',fatal);
+ server.listen(0,'127.0.0.1',()=>{
+  origin='http://127.0.0.1:'+server.address().port;
+  console.log('PixelLab 0.0.36  |  '+origin+prefix)
  })
 }
 function fatal(err){
  const text=String(err.message);try{fs.writeFileSync(path.join(db,'startup.log'),text)}catch{}
  console.error(text);process.exitCode=1;setTimeout(()=>process.exit(1),80)
 }
-if(windows&&!headless){
- const pipe='\\\\.\\pipe\\PixelLab-'+crypto.createHash('sha256').update(root.toLowerCase()).digest('hex').slice(0,24);
- const only=net.createServer(peer=>{if(origin){alive=Date.now();launch(origin+prefix)}peer.end()});
- only.once('error',e=>{
-  if(e.code!=='EADDRINUSE')return fatal(e);
-  const peer=net.createConnection(pipe);peer.on('connect',()=>peer.end());peer.on('error',fatal)
+async function shutdown(){
+ if(closing)return;
+ closing=true;
+ const timer=setTimeout(()=>process.exit(1),9000);
+ server?.close();
+ for(const job of manager.state())if(['queued','loading','verify'].includes(job.status))manager.control(job.id,'pause');
+ await Promise.allSettled([changes,resident.close(true)]);
+ clearTimeout(timer);process.exit(0)
+}
+if(desktop){
+ // The host assigns this process to its job before authorizing startup.
+ const input=require('node:readline').createInterface({input:process.stdin});
+ input.on('line',line=>{
+  line=line.trim();
+  if(line==='START')start().catch(fatal);
+  if(line==='STATUS')console.log(manager.active()||engine.progress().busy||cuda.status().active?'BUSY':'IDLE');
+  if(line==='STOP')shutdown().catch(fatal)
  });
- only.listen(pipe,()=>start().catch(fatal))
-}else start().catch(fatal);
+ input.on('close',()=>shutdown().catch(fatal))
+}else if(process.argv.includes('--headless')||!windows)start().catch(fatal);
+else fatal(Error('请使用 PixelLab.exe 启动桌面工作台。'));

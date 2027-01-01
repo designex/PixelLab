@@ -13,24 +13,22 @@ function frame(script,prompt,negative,check=false){
  return Buffer.concat([head,...parts])
 }
 function tiling(v,prefs){
- if(v.expand&&Expansion.budget(v.w,v.h).warn)return 512;
+ if(v.turboOutpaint&&Expansion.budget(v.w,v.h).warn)return 512;
  if(prefs.tile==='off')return 0;
  if(prefs.tile!=='auto')return Number(prefs.tile);
  return v.w*v.h>=3000000||os.freemem()<6*GiB?512:v.w*v.h>1050000||Math.max(v.w,v.h)>1536?768:0
 }
-const graphKey=v=>v.expand?'qx':v.mode==='edit'?({qt:'qte',q:'qe'})[v.key]:v.key;
+const graphKey=v=>v.mode==='edit'&&v.key==='qt'?'qte':v.key;
 function renderSource(v,dirs,cwd,files,tile,vision,mainPath){
  const m=models.find(v.key),key=graphKey(v);const spec=sampling.validate(v);
- if(!['q','qt','kt','qe','qte','qx'].includes(key))throw Error('找不到模型工作流');
+ if(!['qt','kt','qte'].includes(key))throw Error('找不到模型工作流');
  const local=name=>norm(path.resolve(cwd,name)),ref=id=>norm(models.fileOf(models.find(id),dirs));
  const count=v.inputs?.length||1;
  const args={model_path:mainPath?norm(mainPath):ref(v.key),vae_path:ref(m.needs[2]),text_path:ref(m.needs[1]),output_path:local('output.png'),
   lora_paths:files.map(f=>norm(f.path)),seed:v.seed,method:spec.method,scheduler:spec.scheduler,steps:v.steps,
   width:Math.ceil(v.w/m.align)*m.align,height:Math.ceil(v.h/m.align)*m.align,
-  reference_path:local('input.png'),reference_paths:Array.from({length:v.expand?1:count},(_,i)=>local(i?'ref'+i+'.png':'input.png')),reference_area:count>1&&!v.expand?1048576:Math.max(4194304,v.w*v.h*1.1|0)};
- if(v.expand){
-  if(v.key!=='q'||v.mode!=='edit'||!Expansion.valid(v.box,v.w,v.h)||Expansion.budget(v.w,v.h).blocked)throw Error('请检查扩图模型、画布和边距');
-  if(!files.length||files.length>5||files.length!==v.loras.length)throw Error('扩图 LoRA 未正确加载，请重新选择');
+  reference_path:local('input.png'),reference_paths:Array.from({length:count},(_,i)=>local(i?'ref'+i+'.png':'input.png')),reference_area:count>1?1048576:Math.max(4194304,v.w*v.h*1.1|0)};
+ if(v.turboOutpaint){
   const {W,H}=Expansion.budget(v.w,v.h);
   Object.assign(args,{width:W,height:H})
  }
@@ -78,7 +76,7 @@ function niceError(msg){
  if(/device memory precheck/i.test(msg)){
   const m=msg.match(/need\s+[\d.]+ MB device\s*\/\s*([\d.]+) MB budget,\s*available\s+[\d.]+ MB device\s*\/\s*([\d.]+) MB budget/i);
   const detail=m?'本次预算需求 '+m[1]+' MB，当前可用 '+m[2]+' MB。':'';
-  return '显存不足，Vulkan 显存预检查未通过。'+detail+'\n请点击右上角「释放」，关闭其他占用显存的应用，或降低输出分辨率（图生图建议先试 2M 或 1M），再重新生成。'
+  return '显存不足，Vulkan 显存预检查未通过。'+detail+'\n请点击右上角「释放」，关闭其他占用显存的应用，或降低输出分辨率（图片编辑建议先试 2M 或 1M），再重新生成。'
  }
  if(/out[_ ]of[_ ](memory|device_memory)|allocat.*fail|budget exceeded|memory budget.*exceed/i.test(msg))return '可用内存或显存不足。请尝试 1M、512 分块或关闭批量 CFG，再检查其他程序的占用。';
  return '推理失败，请检查模型版本与配套组件。'+(msg?'\n'+msg.slice(-380):'')

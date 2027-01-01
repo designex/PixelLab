@@ -14,11 +14,7 @@ const Sampling=(()=>{
   qt:[official('Euler','manual',8,1,'Qwen Turbo 专用 8 步噪声序列，推荐 CFG 1。'),
    community('RES Multistep','manual',8,1,'保留原始序列，适合 1M 试稿。高分辨率纹理可能变重。'),
    community('Euler','simple',8,1,'早期社区编辑方案，和官方噪声序列不同。')],
-  q:[official('Euler','simple',25,1,'Qwen 2.1 标准版的 ComfyUI 模板。'),
-   community('Euler','beta',40,1,'社区较多步数的对照方案。'),
-   community('ER SDE','beta',40,3,'社区细节对照，过度锐化时可下调 CFG。'),
-   community('RES 2S','beta',13,2,'社区双阶段采样，每步计算量较大。'),
-   local('Euler','flux',20,6,'沿用本地引擎的动态时间偏移。')],
+
  };
  const labels=k=>[...new Set(profiles[k].map(p=>p.sampler))];
  const grids=k=>[...new Set(profiles[k].map(p=>p.scheduler))];
@@ -30,7 +26,7 @@ const Sampling=(()=>{
 
   return {method:methods[sampler],scheduler}
  };
- return {limits:{q:10,qt:10},profiles,methods,schedules,validate,labels,grids}
+ return {limits:{qt:10},profiles,methods,schedules,validate,labels,grids}
 })();
 if(typeof module!=='undefined')module.exports=Sampling;
 

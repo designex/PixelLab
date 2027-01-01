@@ -1,4 +1,4 @@
-// PixelLab 0.0.28 - Unicode Windows Shell bridge, launched as a GUI process.
+// PixelLab 0.0.29 - Unicode Windows Shell bridge, launched as a GUI process.
 // Pickers write a sequence of NUL-terminated UTF-16 paths to an inherited pipe.
 #define UNICODE
 #define _UNICODE
@@ -8,19 +8,20 @@
 #include <shellapi.h>
 #include <shlobj.h>
 #include <shobjidl.h>
-static WCHAR title[512],cls[80],argsBuf[32768],directory[32768],explorer[32768];
+static WCHAR ownerText[32],argsBuf[32768],directory[32768],explorer[32768];
 static SHELLEXECUTEINFOW execInfo;
 static const GUID clsOpen={0xdc1c5a9c,0xe88a,0x4dde,{0xa5,0xa1,0x60,0xf8,0x2a,0x20,0xae,0xf7}};
 static const GUID iidOpen={0xd57c7288,0xd4ad,0x4768,{0xbe,0x02,0x9d,0x96,0x95,0x32,0xd9,0x60}};
 static const GUID iidItem={0x43826d1e,0xe718,0x42ee,{0xbc,0x55,0xa1,0xe2,0x61,0xc3,0x7b,0xfe}};
 static HWND appOwner(void){
- HWND w=GetForegroundWindow();
- if(!w||!GetClassNameW(w,cls,80)||lstrcmpW(cls,L"Chrome_WidgetWin_1"))return NULL;
- if(GetWindowTextW(w,title,512)<8)return NULL;
- for(int i=0;title[i]&&i<501;i++){
-  if(CompareStringOrdinal(title+i,8,L"PixelLab",8,TRUE)==CSTR_EQUAL)return w;
+ DWORD size=GetEnvironmentVariableW(L"PIXELLAB_HWND",ownerText,32);
+ if(!size||size>=32)return NULL;
+ UINT_PTR value=0;
+ for(DWORD i=0;i<size;i++){
+  if(ownerText[i]<L'0'||ownerText[i]>L'9')return NULL;
+  value=value*10+ownerText[i]-L'0';
  }
- return NULL;
+ return IsWindow((HWND)value)?(HWND)value:NULL;
 }
 static BOOL output(PCWSTR s){
  DWORD n=(lstrlenW(s)+1)*2,used;
@@ -120,13 +121,7 @@ void mainCRTStartup(void){
  if(FAILED(co))ExitProcess(20);
  int argc=0,rc=10;LPWSTR *argv=CommandLineToArgvW(GetCommandLineW(),&argc);
  HWND owner=appOwner();
- if(argv&&argc==2&&!lstrcmpW(argv[1],L"maximize")){
-  // Only enlarge the active PixelLab app window. Never activate a background window.
-  for(int i=0;!owner&&i<14;i++){Sleep(90);owner=appOwner();}
-  if(owner&&!IsIconic(owner)&&!IsZoomed(owner))ShowWindowAsync(owner,SW_MAXIMIZE);
-  rc=0;
- }
- else if(argv&&argc==3&&!lstrcmpW(argv[1],L"show-file"))rc=reveal(owner,argv[2],TRUE);
+ if(argv&&argc==3&&!lstrcmpW(argv[1],L"show-file"))rc=reveal(owner,argv[2],TRUE);
  else if(argv&&argc==3&&!lstrcmpW(argv[1],L"open-dir"))rc=reveal(owner,argv[2],FALSE);
  else if(argv&&argc==4&&(!lstrcmpW(argv[1],L"folder")||!lstrcmpW(argv[1],L"file")||!lstrcmpW(argv[1],L"multi")))
   rc=picker(owner,!lstrcmpW(argv[1],L"folder"),!lstrcmpW(argv[1],L"multi"),argv[2],argv[3]);

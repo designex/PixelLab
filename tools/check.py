@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as temp:
                           headers={'X-PixelLab':'local'})
             return json.loads(urlopen(req, timeout=15).read())
         state = post('initial', {})
-        assert {'q','qt','ob'} <= state['parts'].keys()
+        assert 'qt' in state['parts'] and not {'q','ob','pet','pei','pev','pht','phi'}.intersection(state['parts'])
         assert len(list((target/'History').glob('*/'))) == 5
         assert len(list((target/'Assets/Uncategorized').glob('*/'))) == 5
         rows = post('templates', {'op':'list'})['rows']

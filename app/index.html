@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="logo.png">
-<title>PixelLab 0.0.28</title>
+<title>PixelLab 0.0.36</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div id="pxlab-studio" lang="zh-CN" aria-label="PixelLab 本地创作台" role="region">
 <header class="bar">
- <div class="brand" title="PixelLab · 启动时窗口最大化"><span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span>PixelLab <small>v0.0.28</small></div>
+ <div class="brand" title="PixelLab · 启动时窗口最大化"><span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span>PixelLab <small>v0.0.36</small></div>
  <nav aria-label="创作模式">
   <button data-tab="gen" aria-pressed="true"><i data-lucide="wand-sparkles"></i>文生图</button>
-  <button data-tab="edit"><i data-lucide="image-plus"></i>图生图</button>
+  <button data-tab="edit"><i data-lucide="image-plus"></i>图片编辑</button>
   <button data-tab="expand"><i data-lucide="expand"></i>图片扩展</button>
   <button data-tab="sr"><i data-lucide="scan"></i>高清放大</button>
   <button data-tab="matte"><i data-lucide="scissors"></i>图片抠图</button>
@@ -45,7 +45,7 @@
   <section class="studio">
   <div class="toolbar">
    <div class="badge"><i data-lucide="image"></i><span id="px-metric">2048 × 1152</span><span id="px-ratio">16:9</span></div>
-   <div id="px-previewTools" class="line" title="滚轮缩放 · 拖动平移 · 双击还原" hidden>
+   <div id="px-previewTools" class="line" title="滚轮缩放 · 拖动平移 · 双击还原 · 右键画布菜单" hidden>
      <button id="px-placeMode" aria-pressed="false" class="bare" hidden>平移视图</button>
      <button class="bare" id="px-zoomOut" aria-label="缩小预览"><i data-lucide="minus"></i></button>
      <button class="bare" id="px-viewRatio" title="相对图像原始像素的显示比例 · 点击适应窗口">100%</button>
@@ -56,9 +56,11 @@
    <button class="warm" id="px-save" disabled><i data-lucide="folder-plus"></i><span id="px-saveLabel">添加资产</span></button><button class="bare" id="px-view" aria-label="查看大图" disabled><i data-lucide="maximize-2"></i></button>
   </div>
   <div class="art" id="px-zone">
-   <div class="zoneTools" id="px-zoneTools" hidden>
-    <button id="px-scaleRef" type="button" class="canvasTool" aria-label="缩放图片" hidden><i data-lucide="maximize-2"></i>缩放图片</button>
-    <button id="px-crop" type="button" class="canvasTool" title="裁剪" aria-label="裁剪" hidden><i data-lucide="crop"></i></button>
+   <div class="zoneTools" id="px-zoneTools">
+    <button id="px-newCanvas" type="button" title="清空当前画布和提示词，保留历史记录" aria-label="新建画布"><i data-lucide="image-plus"></i>新建画布</button>
+    <button id="px-scaleRef" type="button" class="canvasTool" aria-label="调整尺寸" hidden><i data-lucide="maximize-2"></i>调整尺寸</button>
+    <button id="px-crop" type="button" class="canvasTool" title="裁剪图片" aria-label="裁剪图片" hidden><i data-lucide="crop"></i>裁剪图片</button>
+    <button id="px-uploadCanvas" type="button" class="canvasTool" aria-label="上传图片" hidden><i data-lucide="upload"></i>上传图片</button>
    </div>
 
    <div class="blank" id="px-blank">
@@ -77,7 +79,7 @@
   <div class="actions">
    <div id="px-transfers" role="group" aria-label="发送至">
     <span>发送至：</span>
-    <button id="px-sendEdit" disabled><i data-lucide="square-pen"></i>图生图</button>
+    <button id="px-sendEdit" disabled><i data-lucide="square-pen"></i>图片编辑</button>
     <button id="px-sendExpand" disabled><i data-lucide="expand"></i>图片扩展</button>
     <button id="px-sendSr" disabled><i data-lucide="scan"></i>高清放大</button>
     <button id="px-sendMatte" disabled title="发送至图片抠图"><i data-lucide="scissors"></i>图片抠图</button>
@@ -102,25 +104,14 @@
     <small class="muted" id="px-quickDefault" hidden></small>
    </div>
    <button id="px-modelVersion" class="bare" hidden></button>
-   <section id="px-outpaint" hidden aria-label="扩图专用 LoRA">
-    <div class="line"><strong>推荐扩图 LoRA</strong><button type="button" class="bare push accent" id="px-outManage">管理</button></div>
-    <div id="px-outName"></div>
-    <small class="muted" id="px-outParams"></small>
-    <div class="line"><button class="bare" id="px-openLora" type="button" aria-label="打开当前模型的 LoRA 目录"><i data-lucide="folder-open"></i><span class="ellipsis" id="px-outFolder"></span></button><button type="button" class="bare push accent" id="px-recommend" title="仅使用推荐的扩图 LoRA，权重恢复为 1" hidden>恢复推荐</button></div>
-   </section>
    <div class="field" id="px-lora">
     <div class="line"><strong>LoRA</strong><span id="px-loraCount" class="muted">0 / 5</span><button class="bare push" id="px-refresh" aria-label="重新扫描 LoRA"><i data-lucide="refresh-cw"></i></button><button id="px-manage" class="bare">管理</button></div>
     <div id="px-stack"></div>
     <select id="px-add" aria-label="添加 LoRA 模型" disabled><option>未检测到 LoRA</option></select>
     <span class="muted" id="px-loraHint" hidden></span>
    </div>
-   <label class="field" id="px-promptWrap"><span class="label"><span id="px-promptLabel">提示词</span><span id="px-char" class="muted">0 / 2048</span><button type="button" id="px-openTpl" class="warm push" hidden><i data-lucide="images"></i>提示词模板</button></span><span id="px-promptEditor"><span id="px-promptColors" hidden aria-hidden="true"></span><textarea id="px-prompt" maxlength="2048" rows="3" placeholder="描述你想要的画面…"></textarea></span><small id="px-sceneHelp" class="muted" hidden>填写提示词可获取更精确结果</small></label>
+   <div class="field" id="px-promptWrap"><span class="label"><label for="px-prompt" id="px-promptLabel">提示词</label><span id="px-char" class="muted">0 / 2048</span><button type="button" id="px-openTpl" class="warm push" hidden><i data-lucide="images"></i>提示词模板</button><button id="px-clearPrompt" type="button" class="push" title="清空编辑提示词，保留画布和参考图" hidden><i data-lucide="trash-2"></i>清空</button></span><span id="px-promptEditor"><span id="px-promptColors" hidden aria-hidden="true"></span><textarea id="px-prompt" maxlength="2048" rows="3" placeholder="描述你想要的画面…"></textarea></span><small id="px-sceneHelp" class="muted" hidden>可补充希望画面中出现的内容。留空时使用默认扩图提示词。</small></div>
    <div id="px-mention" hidden aria-label="插入参考图"></div>
-   <div class="field" id="px-peGroup" hidden>
-    <div class="label"><strong>提示词增强</strong><button class="bare accent" id="px-peManage">管理 PE</button></div>
-    <select id="px-pe" aria-label="选择提示词增强"></select><small class="muted" id="px-peNote"></small>
-   </div>
-   <details id="px-enhancedBox" hidden><summary>查看增强提示词</summary><div id="px-enhanced"></div></details>
    <div class="field" id="px-sizeGroup"><div class="label"><span id="px-sizeLabel">画幅尺寸</span><span class="muted" id="px-wh"></span></div><div id="px-options" class="grid4" role="group" aria-label="尺寸预设"></div></div>
    <div class="field" id="px-custom" hidden>
     <div class="dims"><label>宽度 px<input type="number" id="px-w" min="1" max="16384"></label><button class="bare" id="px-swap" aria-label="交换宽高"><i data-lucide="arrow-left-right"></i></button><button class="bare" id="px-lock" aria-label="锁定宽高比" hidden><span id="px-locked"><i data-lucide="lock-keyhole"></i></span><span id="px-openlock" hidden><i data-lucide="lock-keyhole-open"></i></span></button><label>高度 px<input type="number" id="px-h" min="1" max="16384"></label></div>
@@ -237,8 +228,8 @@
    <div class="group" id="px-meta">
     <div class="field">作品分类<div class="line"><select id="px-assigned" aria-label="作品分类"></select><button id="px-plusCat" class="bare" aria-label="添加分类"><i data-lucide="folder-plus"></i></button></div><div class="line" id="px-newCat" hidden><input id="px-catName" type="text" maxlength="30" placeholder="新分类名称"><button id="px-setCat" class="warm">保存</button></div></div>
     <div class="field">提示词<div class="box" id="px-text"></div></div><dl id="px-props"></dl>
-    <div class="cols"><button id="px-toEdit"><i data-lucide="square-pen"></i>图生图</button><button id="px-toSr"><i data-lucide="scan"></i>高清放大</button></div><div class="cols"><button id="px-toExpand"><i data-lucide="expand"></i>图片扩展</button><button id="px-toMatte" title="发送至图片抠图"><i data-lucide="scissors"></i>图片抠图</button></div>
-    <button id="px-reuse"><i data-lucide="rotate-ccw"></i>复用生成参数</button><button class="primary" id="px-libExport"><i data-lucide="download"></i>导出 PNG</button>
+    <div class="cols"><button id="px-toEdit"><i data-lucide="square-pen"></i>图片编辑</button><button id="px-toSr"><i data-lucide="scan"></i>高清放大</button></div><div class="cols"><button id="px-toExpand"><i data-lucide="expand"></i>图片扩展</button><button id="px-toMatte" title="发送至图片抠图"><i data-lucide="scissors"></i>图片抠图</button></div>
+    <button id="px-reuse"><i data-lucide="rotate-ccw"></i>复用生成参数</button><div class="cols"><button id="px-libCopy" class="copyImage"><i data-lucide="copy"></i>复制图片</button><button class="primary" id="px-libExport"><i data-lucide="download"></i>导出 PNG</button></div>
    </div>
   </div>
  </aside>
@@ -262,7 +253,7 @@
  <div class="line"><button id="px-back" class="bare"><i data-lucide="arrow-left"></i>返回</button><span class="ellipsis" id="px-fileName"></span><span id="px-fileSize" class="muted"></span><button class="push" id="px-bigFav" aria-label="收藏"><i data-lucide="star"></i><span id="px-favText">收藏</span></button><button id="px-bigDel" class="danger"><i data-lucide="trash-2"></i>删除</button></div>
  <div id="px-scene"><div id="px-scroll"><img id="px-fullImage" draggable="false" alt="作品大图"></div>
  <button id="px-prev" aria-label="上一张"><i data-lucide="chevron-left"></i></button><button id="px-next" aria-label="下一张"><i data-lucide="chevron-right"></i></button></div>
- <div class="line viewerBottom"><span class="muted" id="px-idx"></span><button id="px-minus" aria-label="缩小"><i data-lucide="minus"></i></button><button id="px-z" title="重置为适合窗口">100%</button><button id="px-more" aria-label="放大"><i data-lucide="plus"></i></button><button id="px-fit"><i data-lucide="maximize-2"></i>适合窗口</button><button id="px-actual">原始大小</button><button id="px-bigExport" class="warm"><i data-lucide="download"></i>导出 PNG</button></div>
+ <div class="line viewerBottom"><span class="muted" id="px-idx"></span><button id="px-minus" aria-label="缩小"><i data-lucide="minus"></i></button><button id="px-z" title="重置为适合窗口">100%</button><button id="px-more" aria-label="放大"><i data-lucide="plus"></i></button><button id="px-fit"><i data-lucide="maximize-2"></i>适合窗口</button><button id="px-actual">原始大小</button><button id="px-bigCopy" class="copyImage"><i data-lucide="copy"></i>复制图片</button><button id="px-bigExport" class="warm"><i data-lucide="download"></i>导出 PNG</button></div>
 </dialog>
 <dialog id="px-demoViewer" aria-labelledby="px-demoName">
  <div class="line"><strong id="px-demoName"></strong><button class="push" id="px-demoClose">关闭</button></div>
@@ -297,7 +288,7 @@
 </dialog>
 <dialog id="px-scaleBox" aria-labelledby="px-scaleTitle">
  <form id="px-scaleForm" novalidate>
-  <div class="line"><img id="px-scaleThumb" alt=""><div><h2 id="px-scaleTitle">缩放图片</h2><span class="muted" id="px-scaleFrom"></span></div></div>
+  <div class="line"><img id="px-scaleThumb" alt=""><div><h2 id="px-scaleTitle">调整尺寸</h2><span class="muted" id="px-scaleFrom"></span></div></div>
   <div class="line" id="px-scaleCard">
    <div><div id="px-scaleModel"></div><strong id="px-scaleBest"></strong></div>
    <button type="button" class="warm push" id="px-scaleNow">一键缩放</button>

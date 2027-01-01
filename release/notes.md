@@ -1,11 +1,10 @@
-## Windows x64 本地推理测试版
+# PixelLab v0.0.36 界面与模型管理
 
-首次安装请下载 **PixelLab-v0.0.28-Windows-x64.zip**，完整解压到可写目录后双击 PixelLab.exe。无需安装旧版本。模型权重请在「设置 → 模型管理」按需下载或添加本地文件。
+- 顶部六个功能模块使用 18px 粗体文字和 20px 图标。窗口不足以排成一行时自动换行。
+- Qwen Image 2.1 Turbo 直接使用输入的提示词。保留提示词模板、常规文本编码器、图片编辑视觉投影、LoRA 和抠图加速设置。
+- 升级不删除已下载的权重、历史记录和资产。
 
-- 本版更新了文生图空画布的示例提示词，可一键填入黄墙、女生与白猫的摄影示例。
-- 完整包包含文生图、图生图、扩图、放大、抠图和资产管理，以及 537 个提示词模板。
-- 从旧版迁移前，请退出程序并备份 data、History、Assets 和 models 目录。
-
-**生图入门建议**为 Windows 11 x64、六核 CPU、32 GB 内存、12 GB 显存的 Vulkan 独显和 40 GB 可用 SSD 空间。从量化模型和约 1M 分辨率开始。大图、多参考图或高精度权重可能需要更多显存。配置为估算，尚未覆盖 Windows GPU 实机测试。
-
-[完整配置表与使用说明](https://github.com/designex/PixelLab/tree/v0.0.28#readme) · 下载后可用 SHA256SUMS.txt 校验完整包。
+## 从 v0.0.28 升级
+- 新版使用 WebView2 桌面窗口。图片编辑支持参考图与历史拖入画布，图片扩展新增目标像素设置，资产可右键发送至编辑、扩展或放大。
+- 下载 PixelLab-v0.0.36-Windows-x64.zip 并完整解压。需 Windows x64、WebView2 Runtime 和 .NET Framework 4.8。模型权重另行下载。
+- 升级前退出应用，备份 History、Assets、data、models。建议解压到新目录后迁移个人数据。
